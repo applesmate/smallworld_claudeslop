@@ -1,15 +1,14 @@
-previews = {
- d1_databases = [
-  {
-    binding = "DB",
-    database_id = "3b68c407-1582-481d-8f9e-f1c9f6c6f520"
-  }
- ]
-}
 name = "smallworld-claudeslop"
 compatibility_date = "2026-11-29"
-main = "src/index.ts"
+main = "worker/index.js"
 
 [assets]
 directory = "./dist"
+binding = "ASSETS"
 
+[[d1_databases]]
+binding = "DB"
+database_name = "crowded-realms"
+database_id = "3b68c407-1582-481d-8f9e-f1c9f6c6f520"
+
+[previews]
