@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crowded Realms</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Almendra:wght@400;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a lively tabletop night — warm, playful, a little mythic.
+   IDEA: a painted campaign board in a felt-lined wooden box, chips and badges beside it.
+   PICTURE: the generated realm itself, spline borders, terrain patterns, race chips.
+   COLOUR and TYPE: deep table-felt green housing, gold coins as the accent; Almendra for names, Nunito Sans for rules.
+   LAYOUT: board left and large, a command tray on the right; tray stacks under the board on narrow screens. */
+:root{color-scheme:light dark;--bg:light-dark(#e6ece3,#0f201c);--panel:light-dark(#fbfcf8,#17302a);--panel2:light-dark(#eef3ea,#1d3a33);--line:light-dark(#cfdacb,#2c4c44);--ink:light-dark(#14231f,#eef3ea);--mut:light-dark(#566760,#a3b8ae);--gold:#f2b632;--gold-ink:#3b2a00;--bad:#e5484d;--ok:#2fa36b;--board:#2a2117}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:Almendra,Georgia,serif;font-weight:700;line-height:1.05;margin:0}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--gold)}button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.pri{background:var(--gold);color:var(--gold-ink);border-color:#d39a1c}
+button.sm{min-height:36px;padding:0 10px;font-size:14px}
+button.danger{border-color:var(--bad);color:var(--bad)}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
+.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hide{display:none!important}
+.mut{color:var(--mut)}.small{font-size:14px}
+/* home */
+#home{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(1200px 600px at 70% -10%,light-dark(#cfe1c6,#22463c),transparent),var(--bg)}
+.homecard{width:min(980px,100%);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.hero{border-radius:20px;overflow:hidden;background:var(--board);position:relative;min-height:340px;box-shadow:0 20px 50px -20px #0008}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .tt{position:absolute;left:0;bottom:0;right:0;padding:60px 22px 20px;color:#fff;text-shadow:0 2px 12px #000c;background:linear-gradient(transparent,#0f201cee 55%)}
+.hero h1{font-size:clamp(38px,6vw,56px)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 120px}
+.sep{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:14px}.sep:before,.sep:after{content:"";flex:1;border-top:1px solid var(--line)}
+label{font-size:14px;font-weight:700;color:var(--mut);display:block;margin-bottom:4px}
+#lnames{display:grid;gap:8px}.lrow{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px}
+.lvl{font-size:12px;font-weight:800;padding:1px 7px;border-radius:999px;background:var(--gold);color:var(--gold-ink);margin-left:6px;white-space:nowrap;vertical-align:1px}
+.xpbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.xpbar i{display:block;height:100%;background:var(--gold);border-radius:inherit}
+.rec{padding:12px;border-radius:12px;background:var(--panel2);display:grid;gap:6px}.rec .top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.rec .top b{font-family:Almendra,serif;font-size:22px}
+.xpt{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}.xpt th,.xpt td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.xpt th:first-child,.xpt td:first-child{text-align:left;white-space:normal}
+.xpt th{font-size:12px;color:var(--mut)}.lvup{color:var(--ok);font-weight:800}
+.bottag{font-size:12px;font-weight:800;padding:1px 7px;border-radius:999px;background:var(--panel2);color:var(--mut);margin-left:6px;white-space:nowrap}
+.addbot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#hSpeed{width:auto;min-height:36px;font-size:14px;padding:0 8px}
+/* lobby */
+#lobby{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.code{font-family:Almendra,serif;font-size:clamp(44px,9vw,72px);letter-spacing:.12em;color:var(--gold);line-height:1}
+.seats{display:grid;gap:8px}.seat{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--panel2)}
+.dot{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:0 0 0 2px #0003 inset}
+/* game */
+#game{display:grid;grid-template-rows:auto 1fr;min-height:100vh}
+header{display:flex;align-items:center;gap:12px;padding:10px max(2vw,12px);border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+header h2{font-size:26px;margin-right:auto}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--panel2);font-weight:700;font-size:14px;white-space:nowrap}
+.track{display:flex;gap:4px}.track i{width:12px;height:12px;border-radius:50%;background:var(--line)}.track i.done{background:var(--mut)}.track i.now{background:var(--gold);box-shadow:0 0 0 3px #f2b63255}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;padding:14px max(1.5vw,10px);align-items:start}
+.hand{display:flex;gap:10px;align-items:baseline;margin-top:6px}
+.play{display:flex;flex-direction:column;gap:12px;--tp:clamp(200px,29vh,300px)}
+.boardwrap{background:var(--board);border-radius:16px;padding:10px;box-shadow:0 18px 40px -22px #000a;display:flex;justify-content:center}
+@media(min-width:1001px){
+ .play{position:sticky;top:10px;width:100%;max-width:max(460px,calc((100vh - var(--tp) - 112px)*1.5 + 20px));justify-self:center}
+ .play #map{width:100%}
+ #turn{height:var(--tp);overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:4px 18px;align-content:start;overscroll-behavior:contain}
+ #turn.one{display:block}
+ #turn .tl p{margin:6px 0}#turn .tr .acts{margin-top:0}#turn .tr .ctl:first-of-type{margin-top:8px}
+}
+#map{display:block;width:100%;height:auto;border-radius:8px;touch-action:manipulation;user-select:none}
+#map .reg{cursor:pointer}
+#tip{position:fixed;z-index:30;pointer-events:none;background:#14231ff2;color:#eef3ea;padding:10px 12px;border-radius:10px;font-size:14px;max-width:270px;box-shadow:0 8px 24px #0006;line-height:1.35}
+#tip b{font-family:Almendra,serif;font-size:17px}
+.side{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h3{font-size:20px;margin-bottom:8px}
+.turnbox{border:2px solid var(--gold)}
+.big{font-size:34px;font-family:Almendra,serif;line-height:1}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.acts>button{flex:1 1 140px}
+.pl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 6px;border-radius:10px}
+.pl.cur{background:var(--panel2);box-shadow:inset 3px 0 0 var(--gold)}
+.pl .nm{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl .co{font-weight:800;color:var(--gold);white-space:nowrap;display:flex;align-items:center;gap:4px}
+.pl .rc{grid-column:2/4;display:flex;gap:6px;flex-wrap:wrap}
+.mini{display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:2px 8px 2px 3px;border-radius:999px;background:var(--panel2);white-space:nowrap}
+.mini.dec{opacity:.6;font-style:italic}
+.badge{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;flex:none;color:#fff}
+.badge .ic{width:17px;height:17px}
+.pbadge{width:26px;height:26px;border-radius:7px;display:inline-grid;place-items:center;flex:none;background:#2a2117;color:var(--gold)}
+.pbadge .ic{width:17px;height:17px}
+.combo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--panel2)}
+.combo .who{display:flex;gap:4px}
+.combo .t b{display:block;line-height:1.2}.combo .t small{color:var(--mut)}
+.combo .money{font-size:13px;color:var(--mut);text-align:right;white-space:nowrap}
+.combo .desc{grid-column:1/4;font-size:13px;color:var(--mut);display:none}
+.combo.open .desc{display:block}
+.mk{display:flex;flex-direction:column;gap:8px}
+#log{max-height:220px;overflow:auto;font-size:14px;display:flex;flex-direction:column-reverse;gap:3px}
+#log div{padding:2px 0;border-bottom:1px dashed var(--line)}
+.ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding:10px;border-radius:10px;background:var(--panel2)}
+.ctl .lbl{flex:1 1 100%;font-weight:800}
+.die{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:9px;background:#fff;color:#222;font-weight:800;font-size:22px;box-shadow:0 3px 0 #0003}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#14231f;color:#fff;padding:12px 18px;border-radius:12px;z-index:50;box-shadow:0 10px 30px #0007;max-width:90vw}
+.modal{position:fixed;inset:0;background:#0009;z-index:40;display:grid;place-items:center;padding:16px}
+.modal .in{background:var(--panel);border-radius:18px;max-width:900px;width:100%;max-height:88vh;overflow:auto;padding:20px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}.tabs button.on{background:var(--gold);color:var(--gold-ink)}
+.ref{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.ref>div{display:flex;gap:10px;padding:10px;border-radius:12px;background:var(--panel2);font-size:14px}
+.ref b{font-size:16px}
+.rules li{margin-bottom:6px}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.homecard{grid-template-columns:minmax(0,1fr)}.hero{min-height:240px}header h2{font-size:22px}}
+@media(prefers-reduced-motion:no-preference){.pulse{animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{opacity:.55}}}
+</style></head><body>
+
+<section id="home">
+ <div class="homecard">
+  <div class="hero"><svg id="heroMap" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+   <div class="tt"><h1>Crowded Realms</h1><div>Too many peoples, too little land. Rise, conquer, fall into decline and rise again.</div></div></div>
+  <div class="box">
+   <div><label for="nm">Your name</label><input id="nm" maxlength="18" placeholder="e.g. Morgana" autocomplete="nickname"></div>
+   <div id="rec" class="rec" aria-live="polite"></div>
+   <div class="sep">Play online with a room code</div>
+   <div class="row"><button class="pri" id="bCreate">Create a room</button></div>
+   <div class="row"><input id="jcode" maxlength="6" placeholder="Room code" style="text-transform:uppercase;letter-spacing:.15em"><button id="bJoin">Join</button></div>
+   <div id="rejoin" class="row hide"></div>
+   <div id="netmsg" class="small mut">Connecting to the room service…</div>
+   <div class="sep">Or pass-and-play on this screen</div>
+   <div class="row"><select id="lcount" aria-label="Number of players"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select><button id="bLocal">Start local game</button></div>
+   <div id="lnames"></div>
+   <button id="bRules0" class="sm">How to play · races · powers</button>
+  </div>
+ </div>
+</section>
+
+<section id="lobby" class="hide">
+ <div class="box" style="width:min(520px,100%)">
+  <div class="mut small">Room code — share it with 1 to 5 friends</div>
+  <div class="row" style="align-items:center"><div class="code" id="lcode">-----</div><button id="bCopy" class="sm" style="flex:0 0 auto">Copy code</button></div>
+  <div class="seats" id="seats"></div>
+  <div id="botAdd" class="addbot hide"><select id="botLv" aria-label="Bot difficulty"><option value="easy">Easy bot</option><option value="medium" selected>Medium bot</option><option value="hard">Hard bot</option></select><button id="bAddBot">Add bot</button></div>
+  <div id="lmsg" class="small mut"></div>
+  <div class="row"><button id="bLeave">Leave</button><button class="pri" id="bStart">Start game</button></div>
+ </div>
+</section>
+
+<section id="game" class="hide">
+ <header><h2>Crowded Realms</h2><span class="chip" id="hRoom"></span><span class="chip">Turn <span id="hTurn"></span></span><div class="track" id="hTrack"></div>
+  <select id="hSpeed" aria-label="Bot speed" title="Bot speed"><option value="900">Bots: slow</option><option value="450" selected>Bots: normal</option><option value="120">Bots: fast</option></select><button class="sm" id="bRules">Races &amp; rules</button><button class="sm" id="bExit">Leave</button></header>
+ <div class="main">
+  <div class="play">
+   <div class="boardwrap"><svg id="map" viewBox="0 0 1200 800" role="img" aria-label="Game map"></svg></div>
+   <div class="card turnbox" id="turn" aria-live="polite"></div>
+  </div>
+  <div class="side">
+   <div class="card"><h3>Rulers</h3><div id="players"></div></div>
+   <div class="card"><h3>Races for hire</h3><div class="small mut" style="margin-bottom:8px">Skipping a combo costs 1 coin, left on it for the next taker.</div><div class="mk" id="market"></div></div>
+   <div class="card"><h3>Chronicle</h3><div id="log"></div></div>
+  </div>
+ </div>
+</section>
+<div id="tip" class="hide"></div>
+<div id="modal" class="modal hide"><div class="in" id="modalIn"></div></div>
+
+<script>
+window.CR=(()=>{
+const GX=60,GY=40,C=20,MW=GX*C,MH=GY*C;
+const RC={2:23,3:30,4:39,5:48,6:56},TURNS={2:10,3:10,4:9,5:8,6:8};
+const COLORS=['#e5484d','#2f7fe0','#f5a524','#9b5de5','#12a594','#e85d9e'];
+const RACES=[
+{id:'amazons',name:'Amazons',n:6,max:15,col:'#d81b60',d:'Four extra tokens join every conquest phase, then leave before redeployment.'},
+{id:'dwarves',name:'Dwarves',n:3,max:8,col:'#a0522d',d:'+1 coin for each Mine region held, even while in decline.'},
+{id:'elves',name:'Elves',n:6,max:11,col:'#2e9e5b',d:'Never lose a token when conquered: every token returns to hand.'},
+{id:'ghouls',name:'Ghouls',n:5,max:10,col:'#5c6b73',d:'In decline they keep every token and still conquer at the start of each of your turns (no power).'},
+{id:'giants',name:'Giants',n:6,max:11,col:'#8a6d3b',d:'Conquer regions next to a Mountain you hold for 1 fewer token.'},
+{id:'halflings',name:'Halflings',n:6,max:11,col:'#8fbf4f',d:'May enter the map anywhere. Their first two regions get Holes-in-the-Ground and are immune. Holes vanish in decline.'},
+{id:'humans',name:'Humans',n:5,max:10,col:'#1e88e5',d:'+1 coin for each Farmland region held.'},
+{id:'orcs',name:'Orcs',n:5,max:10,col:'#7a8f1c',d:'+1 coin for each non-empty region conquered this turn.'},
+{id:'ratmen',name:'Ratmen',n:8,max:13,col:'#6d6d6d',d:'No special ability: their strength is sheer numbers.'},
+{id:'skeletons',name:'Skeletons',n:6,max:20,col:'#b8ae94',d:'At redeployment, gain 1 token for every 2 non-empty regions conquered this turn.'},
+{id:'sorcerers',name:'Sorcerers',n:5,max:18,col:'#7e57c2',d:'Once per turn per opponent, replace a lone active enemy token in a reachable region with one of yours from the supply.'},
+{id:'tritons',name:'Tritons',n:6,max:11,col:'#00a3b8',d:'Conquer coastal regions (next to a Sea or Lake) for 1 fewer token.'},
+{id:'trolls',name:'Trolls',n:5,max:10,col:'#4e6b3a',d:'Each region they take gets a Lair: +1 defense that lasts into decline.'},
+{id:'wizards',name:'Wizards',n:5,max:10,col:'#3949ab',d:'+1 coin for each Magic Source region held.'}];
+const POWERS=[
+{id:'alchemist',name:'Alchemist',n:4,d:'+2 coins at the end of each turn while active.'},
+{id:'berserk',name:'Berserk',n:4,d:'Roll the reinforcement die before each conquest; the roll lowers that conquest’s cost.'},
+{id:'bivouacking',name:'Bivouacking',n:5,d:'Five Encampments to place at redeployment; each adds +1 defense. Move them freely every turn.'},
+{id:'commando',name:'Commando',n:4,d:'Every conquest costs 1 fewer token.'},
+{id:'diplomat',name:'Diplomat',n:5,d:'At end of turn, choose an opponent you did not attack: their active race cannot attack yours on their next turn.'},
+{id:'dragonmaster',name:'Dragon Master',n:5,d:'Once per turn, take any reachable region with a single token. The Dragon makes it immune until it moves.'},
+{id:'flying',name:'Flying',n:5,d:'Conquer any land region on the map, adjacent or not.'},
+{id:'forest',name:'Forest',n:4,d:'+1 coin for each Forest region held.'},
+{id:'fortified',name:'Fortified',n:3,d:'Build one Fortress per turn (6 max): +1 defense always, +1 coin each while active.'},
+{id:'heroic',name:'Heroic',n:5,d:'Place two Heroes at redeployment; their regions are immune.'},
+{id:'hill',name:'Hill',n:4,d:'+1 coin for each Hill region held.'},
+{id:'merchant',name:'Merchant',n:2,d:'+1 coin for every region this race holds.'},
+{id:'mounted',name:'Mounted',n:5,d:'Hill and Farmland conquests cost 1 fewer token.'},
+{id:'pillaging',name:'Pillaging',n:5,d:'+1 coin for each non-empty region conquered this turn.'},
+{id:'seafaring',name:'Seafaring',n:5,d:'May conquer Seas and Lakes, and keeps them in decline.'},
+{id:'spirit',name:'Spirit',n:5,d:'In decline, becomes a second decline race that is never removed by later declines.'},
+{id:'stout',name:'Stout',n:4,d:'May go into decline at the end of a turn in which you conquered.'},
+{id:'swamp',name:'Swamp',n:4,d:'+1 coin for each Swamp region held.'},
+{id:'underworld',name:'Underworld',n:5,d:'Cavern regions cost 1 fewer token, and all Caverns count as adjacent.'},
+{id:'wealthy',name:'Wealthy',n:4,d:'+7 coins once, at the end of the first turn with this power.'}];
+const RACE=Object.fromEntries(RACES.map(r=>[r.id,r])),POW=Object.fromEntries(POWERS.map(p=>[p.id,p]));
+const TERR={farm:'Farmland',forest:'Forest',hill:'Hills',mount:'Mountains',swamp:'Swamp',sea:'Sea',lake:'Lake'};
+const SYM={magic:'Magic Source',mine:'Mine',cavern:'Cavern'};
+
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function makeNoise(rnd){const P=new Float32Array(65536);for(let i=0;i<P.length;i++)P[i]=rnd();const f=t=>t*t*(3-2*t);
+ return(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=f(x-xi),yf=f(y-yi),h=(a,b)=>P[(a&255)*256+(b&255)];
+ const a=h(xi,yi),b=h(xi+1,yi),c=h(xi,yi+1),d=h(xi+1,yi+1);return a+(b-a)*xf+(c-a)*yf+(a-b-c+d)*xf*yf}}
+function shuffle(a,rnd){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ---------- map generation: warped Voronoi on a grid, borders traced and spline-smoothed ---------- */
+function genMap(np,seed){
+ const rnd=mulberry32((seed*7919+np*31)|0),nz=makeNoise(rnd),nz2=makeNoise(rnd);
+ const N=GX*GY,R=RC[np];
+ const wx=new Float32Array(N),wy=new Float32Array(N);
+ for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const k=j*GX+i,x=i+.5,y=j+.5;
+  wx[k]=x+(nz(x*.11,y*.11)-.5)*7+(nz2(x*.32,y*.32)-.5)*2.2;
+  wy[k]=y+(nz(x*.11+40,y*.11+40)-.5)*7+(nz2(x*.32+17,y*.32+17)-.5)*2.2}
+ let sx=[],sy=[],minD=Math.sqrt(N/R)*.85,tr=0;
+ while(sx.length<R){const x=rnd()*GX,y=rnd()*GY;let ok=true;
+  for(let k=0;k<sx.length;k++)if((sx[k]-x)**2+(sy[k]-y)**2<minD*minD){ok=false;break}
+  if(ok)sx.push(x),sy.push(y);else if(++tr>3000){minD*=.92;tr=0}}
+ const g=new Int16Array(N);
+ const assign=()=>{for(let k=0;k<N;k++){let b=0,bd=1e9;for(let s=0;s<sx.length;s++){const d=(wx[k]-sx[s])**2+(wy[k]-sy[s])**2;if(d<bd){bd=d;b=s}}g[k]=b}};
+ for(let it=0;it<5;it++){assign();const ax=new Float64Array(R),ay=new Float64Array(R),cn=new Int32Array(R);
+  for(let k=0;k<N;k++){ax[g[k]]+=wx[k];ay[g[k]]+=wy[k];cn[g[k]]++}
+  for(let s=0;s<R;s++)if(cn[s]){sx[s]=ax[s]/cn[s];sy[s]=ay[s]/cn[s]}}
+ assign();
+ const nbr=k=>{const i=k%GX,j=(k/GX)|0,o=[];if(i>0)o.push(k-1);if(i<GX-1)o.push(k+1);if(j>0)o.push(k-GX);if(j<GY-1)o.push(k+GX);return o};
+ const fill=()=>{let left=true,guard=0;while(left&&guard++<200){left=false;const ng=g.slice();
+  for(let k=0;k<N;k++)if(g[k]<0){const cnt={};let b=-1,bc=0;for(const m of nbr(k))if(g[m]>=0){cnt[g[m]]=(cnt[g[m]]||0)+1;if(cnt[g[m]]>bc){bc=cnt[g[m]];b=g[m]}}
+   if(b>=0)ng[k]=b;else left=true}g.set(ng)}};
+ for(let pass=0;pass<10;pass++){
+  const seen=new Uint8Array(N),comps=[];
+  for(let k=0;k<N;k++)if(!seen[k]){const r=g[k],q=[k];seen[k]=1;for(let h=0;h<q.length;h++)for(const m of nbr(q[h]))if(!seen[m]&&g[m]===r){seen[m]=1;q.push(m)}comps.push([r,q])}
+  const big={};for(const [r,q] of comps)if(!big[r]||big[r].length<q.length)big[r]=q;
+  let ch=false;for(const [r,q] of comps)if(big[r]!==q||q.length<7){for(const k of q)g[k]=-1;ch=true}
+  if(!ch)break;fill()}
+ // compact ids
+ const remap=new Map();for(let k=0;k<N;k++){if(!remap.has(g[k]))remap.set(g[k],remap.size)}
+ for(let k=0;k<N;k++)g[k]=remap.get(g[k]);
+ const n=remap.size;
+ const adjS=Array.from({length:n},()=>new Set()),cells=Array.from({length:n},()=>[]),edge=new Array(n).fill(false);
+ for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const k=j*GX+i,r=g[k];cells[r].push(k);
+  if(i===0||j===0||i===GX-1||j===GY-1)edge[r]=true;
+  if(i<GX-1&&g[k+1]!==r){adjS[r].add(g[k+1]);adjS[g[k+1]].add(r)}
+  if(j<GY-1&&g[k+GX]!==r){adjS[r].add(g[k+GX]);adjS[g[k+GX]].add(r)}}
+ const adj=adjS.map(s=>[...s]);
+ // terrain
+ const terr=new Array(n).fill(null);
+ const nSea={2:2,3:2,4:3,5:3,6:4}[np],nLake=np>=5?2:1;
+ let seas=0;for(const r of shuffle([...Array(n).keys()].filter(r=>edge[r]),rnd)){if(seas>=nSea)break;if(adj[r].some(a=>terr[a]))continue;terr[r]='sea';seas++}
+ let lakes=0;for(const r of shuffle([...Array(n).keys()].filter(r=>!edge[r]),rnd)){if(lakes>=nLake)break;if(adj[r].some(a=>terr[a]))continue;terr[r]='lake';lakes++}
+ const LAND=['farm','forest','hill','mount','swamp'],cnt={};LAND.forEach(t=>cnt[t]=0);
+ for(const r of shuffle([...Array(n).keys()].filter(r=>!terr[r]),rnd)){
+  let best=null,bs=1e9;for(const t of LAND){const s=10*adj[r].filter(a=>terr[a]===t).length+cnt[t]+rnd()*.8;if(s<bs){bs=s;best=t}}
+  terr[r]=best;cnt[best]++}
+ const sym=new Array(n).fill(null),k9=Math.max(2,Math.round(n/9));
+ const place=(type,pref)=>{const c=[...Array(n).keys()].filter(r=>!sym[r]&&terr[r]!=='sea'&&terr[r]!=='lake');
+  c.sort((a,b)=>((pref.includes(terr[a])?0:1)+rnd()*1.2)-((pref.includes(terr[b])?0:1)+rnd()*1.2));
+  let placed=0;for(const r of c){if(placed>=k9)break;if(adj[r].some(a=>sym[a]===type))continue;sym[r]=type;placed++}};
+ place('cavern',['mount','hill']);place('mine',['mount','hill','forest']);place('magic',['swamp','forest','farm']);
+ const lt=new Array(n).fill(0);
+ shuffle([...Array(n).keys()].filter(r=>terr[r]!=='sea'&&terr[r]!=='lake'),rnd).slice(0,Math.round(n*.3)).forEach(r=>lt[r]=1);
+ const coast=adj.map(a=>a.some(x=>terr[x]==='sea'||terr[x]==='lake'));
+ // lattice + borders
+ const VX=GX+1,VY=GY+1,NV=VX*VY;
+ const cr=(i,j)=>(i<0||j<0||i>=GX||j>=GY)?-1:g[j*GX+i];
+ const deg=new Uint8Array(NV),vn=Array.from({length:NV},()=>[]);
+ const link=(a,b)=>{deg[a]++;deg[b]++;vn[a].push(b);vn[b].push(a)};
+ for(let j=0;j<=GY;j++)for(let i=0;i<GX;i++)if(cr(i,j-1)!==cr(i,j))link(j*VX+i,j*VX+i+1);
+ for(let j=0;j<GY;j++)for(let i=0;i<=GX;i++)if(cr(i-1,j)!==cr(i,j))link(j*VX+i,(j+1)*VX+i);
+ const px=new Float32Array(NV),py=new Float32Array(NV),J=new Uint8Array(NV);
+ for(let v=0;v<NV;v++){const i=v%VX,j=(v/VX)|0;px[v]=i*C;py[v]=j*C;const bd=i===0||j===0||i===GX||j===GY;
+  if(deg[v]>=3||((i===0||i===GX)&&(j===0||j===GY)))J[v]=1;
+  if(!bd&&deg[v]>=2){const a=J[v]?.35:.6;px[v]+=(rnd()-.5)*C*a;py[v]+=(rnd()-.5)*C*a}}
+ for(let it=0;it<7;it++){const qx=px.slice(),qy=py.slice();
+  for(let v=0;v<NV;v++)if(deg[v]===2&&!J[v]){const[a,b]=vn[v];qx[v]=px[v]*.3+(px[a]+px[b])*.35;qy[v]=py[v]*.3+(py[a]+py[b])*.35}
+  px.set(qx);py.set(qy)}
+ const outs=Array.from({length:n},()=>new Map());
+ const add=(r,a,b)=>{const m=outs[r];if(!m.has(a))m.set(a,[]);m.get(a).push(b)};
+ for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const r=cr(i,j),TL=j*VX+i,TR=TL+1,BL=TL+VX,BR=BL+1;
+  if(cr(i,j-1)!==r)add(r,TL,TR);if(cr(i+1,j)!==r)add(r,TR,BR);if(cr(i,j+1)!==r)add(r,BR,BL);if(cr(i-1,j)!==r)add(r,BL,TL)}
+ const f=x=>Math.round(x*10)/10,pt=v=>f(px[v])+' '+f(py[v]),mid=(a,b)=>f((px[a]+px[b])/2)+' '+f((py[a]+py[b])/2);
+ const loopPath=loop=>{const L=loop.length,P=k=>loop[((k%L)+L)%L],s=loop.findIndex(v=>J[v]);
+  if(s<0){let d='M'+mid(P(L-1),P(0));for(let k=0;k<L;k++)d+='Q'+pt(P(k))+' '+mid(P(k),P(k+1));return d+'Z'}
+  let d='M'+pt(P(s));for(let k=1;k<=L;k++){const v=P(s+k),u=P(s+k-1);
+   if(J[v])d+='L'+pt(v);else{if(J[u])d+='L'+mid(u,v);d+='Q'+pt(v)+' '+mid(v,P(s+k+1))}}return d+'Z'};
+ const paths=[];
+ for(let r=0;r<n;r++){let d='';const m=outs[r];for(const sv of [...m.keys()]){while(m.get(sv).length){const loop=[];let v=sv,guard=0;
+   do{loop.push(v);v=m.get(v).pop()}while(v!==sv&&++guard<5000);d+=loopPath(loop)}}paths.push(d)}
+ // anchors
+ const dt=new Int16Array(N).fill(-1),q=[];
+ for(let k=0;k<N;k++){const i=k%GX,j=(k/GX)|0;if(i===0||j===0||i===GX-1||j===GY-1||nbr(k).some(m=>g[m]!==g[k])){dt[k]=0;q.push(k)}}
+ for(let h=0;h<q.length;h++){const k=q[h];for(const m of nbr(k))if(dt[m]<0&&g[m]===g[k]){dt[m]=dt[k]+1;q.push(m)}}
+ const c=[],a2=[];
+ for(let r=0;r<n;r++){let cx=0,cy=0;for(const k of cells[r]){cx+=k%GX;cy+=(k/GX)|0}cx/=cells[r].length;cy/=cells[r].length;
+  let b=cells[r][0],bs=-1e9;for(const k of cells[r]){const s=dt[k]*4-Math.hypot(k%GX-cx,((k/GX)|0)-cy)*.6;if(s>bs){bs=s;b=k}}
+  const bi=b%GX,bj=(b/GX)|0;c.push([(bi+.5)*C,(bj+.5)*C]);
+  let b2=b,s2=-1e9;for(const k of cells[r]){const eu=Math.hypot(k%GX-bi,((k/GX)|0)-bj);const s=Math.min(dt[k]+.6,eu/2.3)+(eu>=2.2?1:0);if(s>s2){s2=s;b2=k}}
+  a2.push([(b2%GX+.5)*C,(((b2/GX)|0)+.5)*C])}
+ // names
+ const A=['Ash','Bel','Cor','Dun','Eld','Fen','Gal','Hol','Ir','Kel','Lor','Mor','Nim','Orr','Pel','Quel','Ros','Sel','Tor','Ul','Vor','Wyn','Yar','Zan','Bram','Cair','Drem','Gorm','Hask','Lun'];
+ const B={farm:['field','shire','acre','meadow','stead'],forest:['wood','holt','grove','weald','thicket'],hill:['down','knoll','brae','rise','tor'],mount:['crag','peak','spire','horn','fell'],swamp:['marsh','fen','mire','bog','slough'],sea:['Sea'],lake:['Mere']};
+ const used=new Set(),names=[];
+ for(let r=0;r<n;r++){let nm,g2=0;do{const a=A[Math.floor(rnd()*A.length)];const t=terr[r];
+   nm=t==='sea'?'Sea of '+a+'ar':t==='lake'?a+' '+B.lake[0]:a+B[t][Math.floor(rnd()*B[t].length)]}while(used.has(nm)&&++g2<50);used.add(nm);names.push(nm)}
+ return {n,adj,terr,sym,lt,edge,coast,paths,c,a2,names,W:MW,H:MH};
+}
+
+/* ---------- game engine ---------- */
+let G=null,M=null,mkey='';
+function map(){const k=G.seed+':'+G.np;if(k!==mkey){M=genMap(G.np,G.seed);mkey=k}return M}
+function load(g){G=g;map();return G}
+const P=()=>G.players[G.cur];
+const regsOf=id=>{const o=[];G.regions.forEach((R,i)=>{if(R.o===id)o.push(i)});return o};
+const force=()=>G.tc.force||P().act;
+const isWater=r=>M.terr[r]==='sea'||M.terr[r]==='lake';
+const tokensOf=id=>{const c=G.combos[id];return c.hand+regsOf(id).reduce((s,i)=>s+G.regions[i].t,0)};
+const log=s=>{G.log.push(s);if(G.log.length>90)G.log.shift()};
+const roll=()=>[0,0,0,1,2,3][Math.floor(Math.random()*6)];
+const cname=c=>POW[c.p].name+' '+RACE[c.r].name;
+const clearR=R=>Object.assign(R,{o:null,t:0,lair:0,fort:0,enc:0,hero:0,dragon:0,hole:0});
+const pw=c=>c.dec?null:c.p;
+
+function newGame(players,seed){
+ const np=players.length;
+ G={v:1,seed,np,turn:1,maxT:TURNS[np],cur:0,phase:'pick',over:false,
+  players:players.map((p,i)=>({uid:p.uid,name:p.name,color:COLORS[i],coins:5,act:null,dec:[],bot:p.bot||null,conq:0,earned:0})),
+  regions:[],combos:{},nid:1,rd:[],pd:[],market:[],tc:{},peace:{},log:[],last:null};
+ map();const rnd=mulberry32(seed+101);
+ G.regions=M.lt.map(l=>({o:null,t:0,lt:l,lair:0,fort:0,enc:0,hero:0,dragon:0,hole:0}));
+ G.rd=shuffle(RACES.map(r=>r.id),rnd);G.pd=shuffle(POWERS.map(p=>p.id),rnd);
+ for(let i=0;i<6;i++)G.market.push({r:G.rd.shift(),p:G.pd.shift(),c:0});
+ log(`A new age begins: ${np} rulers, ${G.maxT} turns.`);
+ beginTurn();return G;
+}
+function beginTurn(){
+ const p=P();delete G.peace[G.cur];
+ G.tc={conq:[],ne:0,att:{},sorc:{},dragon:0,fort:0,final:0,bz:null,force:null,amaz:0,pend:{},dip:null};
+ const gh=p.dec.map(id=>G.combos[id]).find(c=>c&&c.r==='ghouls'&&(c.hand>0||regsOf(c.id).length));
+ if(gh){G.tc.force=gh.id;gather(gh);G.phase='ghoul';log(`${p.name}'s Ghouls stir in decline.`)}else toMain();
+}
+function toMain(){Object.assign(G.tc,{force:null,conq:[],ne:0,final:0,bz:null});G.phase=P().act?'start':'pick'}
+function gather(c){for(const i of regsOf(c.id)){const R=G.regions[i];if(R.t>1){c.hand+=R.t-1;R.t=1}}}
+function amazIn(c){if(c.r==='amazons'){c.hand+=4;G.tc.amaz=1}}
+
+function pick(i){
+ if(G.phase!=='pick')return 'Not now';const p=P();
+ if(i<0||i>=G.market.length)return 'No such combo';if(p.coins<i)return 'Not enough coins to skip that far';
+ for(let k=0;k<i;k++)G.market[k].c++;p.coins-=i;const m=G.market.splice(i,1)[0];p.coins+=m.c;
+ const id='c'+(G.nid++);G.combos[id]={id,r:m.r,p:m.p,o:G.cur,dec:false,hand:RACE[m.r].n+POW[m.p].n,holes:0,wp:0};
+ p.earned=(p.earned||0)+m.c;p.act=id;if(G.rd.length&&G.pd.length)G.market.push({r:G.rd.shift(),p:G.pd.shift(),c:0});
+ log(`${p.name} takes the ${cname(G.combos[id])}${i?` (paid ${i})`:''}${m.c?`, collecting ${m.c}`:''}.`);
+ G.phase='conquer';amazIn(G.combos[id]);return true;
+}
+function startConquest(){if(G.phase!=='start')return 'Not now';const c=G.combos[P().act];gather(c);amazIn(c);G.phase='conquer';return true}
+function abandon(r){
+ if(G.phase!=='start')return 'You can only abandon regions at the start of your turn';
+ const c=G.combos[P().act],R=G.regions[r];if(!c||R.o!==c.id)return 'Not one of your active regions';
+ c.hand+=R.t;clearR(R);log(`${P().name} abandons ${M.names[r]}.`);return true;
+}
+function reach(id,r){
+ const c=G.combos[id],p=pw(c);if(p==='flying')return true;
+ const own=regsOf(id);
+ if(!own.length){if(!c.dec&&c.r==='halflings')return true;return M.edge[r]||M.adj[r].some(a=>M.edge[a]&&isWater(a))}
+ if(M.adj[r].some(a=>G.regions[a].o===id))return true;
+ if(p==='underworld'&&M.sym[r]==='cavern'&&own.some(a=>M.sym[a]==='cavern'))return true;
+ return false;
+}
+function costOf(id,r){
+ map();const c=G.combos[id],R=G.regions[r];if(!c)return{ok:false,why:'No race'};
+ const p=pw(c);
+ if(R.o===id)return{ok:false,why:'Already yours'};
+ if(R.o){const oc=G.combos[R.o];if(oc.o===c.o&&!(!c.dec&&oc.dec))return{ok:false,why:'Held by your own race'};
+  if(!oc.dec&&G.peace[oc.o]===c.o)return{ok:false,why:'Peace treaty with '+G.players[oc.o].name}}
+ if(isWater(r)&&p!=='seafaring')return{ok:false,why:'Water cannot be conquered'};
+ if(R.hole)return{ok:false,why:'Protected by a Halfling hole'};
+ if(R.hero)return{ok:false,why:'Guarded by a Hero'};
+ if(R.dragon)return{ok:false,why:'Guarded by a Dragon'};
+ if(!reach(id,r))return{ok:false,why:regsOf(id).length?'Not adjacent to your regions':'First conquest must be on the map edge'};
+ const t=M.terr[r];
+ let cost=2+(R.o?R.t:0)+R.lt+(t==='mount'?1:0)+R.enc+R.fort+R.lair,mods=[];
+ if(!c.dec){
+  if(c.r==='giants'&&M.adj[r].some(a=>G.regions[a].o===id&&M.terr[a]==='mount')){cost--;mods.push('Giants')}
+  if(c.r==='tritons'&&M.coast[r]){cost--;mods.push('Tritons')}
+  if(p==='commando'){cost--;mods.push('Commando')}
+  if(p==='mounted'&&(t==='hill'||t==='farm')){cost--;mods.push('Mounted')}
+  if(p==='underworld'&&M.sym[r]==='cavern'){cost--;mods.push('Underworld')}}
+ return{ok:true,cost:Math.max(1,cost),mods};
+}
+function hitDef(oid,t){
+ const oc=G.combos[oid];G.tc.att[oc.o]=1;
+ if(!oc.dec){const lose=oc.r==='elves'?0:1;oc.hand+=Math.max(0,t-lose);G.tc.pend[oid]=1}
+}
+function take(id,r,place){
+ const c=G.combos[id],R=G.regions[r],ne=!!(R.o||R.lt),prev=R.o?G.combos[R.o]:null;
+ if(R.o)hitDef(R.o,R.t);
+ clearR(R);R.lt=0;R.o=id;R.t=place;c.hand-=place;
+ if(!c.dec&&c.r==='trolls')R.lair=1;
+ if(!c.dec&&c.r==='halflings'&&c.holes<2){R.hole=1;c.holes++}
+ G.tc.conq.push(r);if(ne)G.tc.ne++;G.players[c.o].conq=(G.players[c.o].conq||0)+1;
+ log(`${G.players[c.o].name}'s ${RACE[c.r].name} take ${M.names[r]}${prev?` from ${G.players[prev.o].name}'s ${RACE[prev.r].name}`:''} with ${place}.`);
+}
+const inConquest=()=>(G.phase==='conquer'||G.phase==='ghoul')&&!G.tc.final;
+function conquer(r){
+ if(!inConquest())return 'Not now';
+ const id=force(),c=G.combos[id],k=costOf(id,r);if(!k.ok)return k.why;
+ let need=k.cost;if(G.tc.bz!=null)need=Math.max(1,need-G.tc.bz);
+ if(c.hand<need)return 'NEED';
+ take(id,r,need);G.tc.bz=null;return true;
+}
+function needFor(r){const id=force(),k=costOf(id,r);if(!k.ok)return null;return G.tc.bz!=null?Math.max(1,k.cost-G.tc.bz):k.cost}
+function finalConquest(r){
+ if(!inConquest())return 'Not now';
+ const id=force(),c=G.combos[id];
+ if(pw(c)==='berserk')return 'Berserkers already use the die before each conquest';
+ const k=costOf(id,r);if(!k.ok)return k.why;if(c.hand<1)return 'No tokens left in hand';
+ if(c.hand>=k.cost)return conquer(r);
+ const d=roll();G.tc.final=1;G.last={roll:d,who:G.cur};
+ if(c.hand+d>=k.cost){log(`Reinforcements! ${P().name} rolls ${d}.`);take(id,r,c.hand)}
+ else log(`${P().name} rolls ${d} — not enough for ${M.names[r]}.`);
+ return finishConquest();
+}
+function berserk(){
+ if(G.phase!=='conquer'||G.tc.final)return 'Not now';const c=G.combos[P().act];
+ if(pw(c)!=='berserk')return 'Not Berserk';if(G.tc.bz!=null)return 'Use your current roll first';
+ G.tc.bz=roll();G.last={roll:G.tc.bz,who:G.cur};log(`${P().name}'s Berserkers roll ${G.tc.bz}.`);return true;
+}
+function dragonOk(r){
+ if(G.phase!=='conquer'||G.tc.final)return 'Not now';const c=G.combos[P().act];
+ if(!c||pw(c)!=='dragonmaster')return 'No dragon';if(G.tc.dragon)return 'The dragon already flew this turn';
+ if(c.hand<1)return 'Need 1 token in hand';const k=costOf(c.id,r);return k.ok?true:k.why;
+}
+function dragon(r){
+ const ok=dragonOk(r);if(ok!==true)return ok;const c=G.combos[P().act];
+ for(const i of regsOf(c.id))G.regions[i].dragon=0;
+ take(c.id,r,1);G.regions[r].dragon=1;G.tc.dragon=1;log('The dragon settles there.');return true;
+}
+function sorcOk(r){
+ if(G.phase!=='conquer'||G.tc.final)return 'Not now';const c=G.combos[P().act];
+ if(!c||c.dec||c.r!=='sorcerers')return 'Not Sorcerers';const R=G.regions[r];
+ if(!R.o)return 'Nobody to bewitch';const oc=G.combos[R.o];
+ if(oc.dec||oc.o===G.cur)return 'Only a lone active enemy token can be bewitched';
+ if(R.t!==1)return 'Only a region with exactly one token';
+ if(G.tc.sorc[oc.o])return 'Already bewitched that player this turn';
+ if(tokensOf(c.id)>=RACE.sorcerers.max)return 'No sorcerer tokens left';
+ const k=costOf(c.id,r);return k.ok?true:k.why;
+}
+function sorcery(r){
+ const ok=sorcOk(r);if(ok!==true)return ok;const c=G.combos[P().act],R=G.regions[r],oc=G.combos[R.o];
+ G.tc.att[oc.o]=1;G.tc.sorc[oc.o]=1;Object.assign(R,{o:c.id,t:1,lair:0,fort:0,enc:0});P().conq=(P().conq||0)+1;
+ log(`${P().name}'s Sorcerers bewitch the ${RACE[oc.r].name} in ${M.names[r]}.`);return true;
+}
+function redeployDef(){
+ for(const id in G.tc.pend){const c=G.combos[id];if(!c)continue;const rs=regsOf(id);
+  while(c.hand>0&&rs.length){rs.sort((a,b)=>G.regions[a].t-G.regions[b].t);G.regions[rs[0]].t++;c.hand--}}
+ G.tc.pend={};
+}
+function finishConquest(){
+ if(G.phase!=='conquer'&&G.phase!=='ghoul')return 'Not now';
+ const id=force(),c=G.combos[id];
+ if(G.phase==='conquer'&&c){
+  if(G.tc.amaz){let k=4;const t=Math.min(k,c.hand);c.hand-=t;k-=t;
+   while(k>0){const rs=regsOf(id).filter(i=>G.regions[i].t>1);if(!rs.length)break;rs.sort((a,b)=>G.regions[b].t-G.regions[a].t);G.regions[rs[0]].t--;k--}
+   if(k>0){const back=G.tc.conq.slice().reverse().filter(i=>G.regions[i].o===id).concat(regsOf(id));
+    for(const i of back){if(k<=0)break;if(G.regions[i].o!==id)continue;k-=G.regions[i].t;log(`The Amazons withdraw from ${M.names[i]}.`);clearR(G.regions[i])}}
+   G.tc.amaz=0}
+  if(c.r==='skeletons'){const gn=Math.min(Math.floor(G.tc.ne/2),RACE.skeletons.max-tokensOf(id));if(gn>0){c.hand+=gn;log(`${gn} Skeleton${gn>1?'s':''} rise from the fallen.`)}}}
+ redeployDef();G.phase=G.phase==='ghoul'?'gredeploy':'redeploy';return true;
+}
+const inRedeploy=()=>G.phase==='redeploy'||G.phase==='gredeploy';
+function adjust(r,d){
+ if(!inRedeploy())return 'Not now';const id=force(),c=G.combos[id],R=G.regions[r];if(R.o!==id)return 'Not your region';
+ if(d>0){if(c.hand<1)return 'No tokens in hand';R.t++;c.hand--}else{if(R.t<=1)return 'Each region keeps at least one token';R.t--;c.hand++}return true;
+}
+function spread(){
+ if(!inRedeploy())return 'Not now';const id=force(),c=G.combos[id],rs=regsOf(id);if(!rs.length||!c.hand)return 'Nothing to spread';
+ while(c.hand>0){rs.sort((a,b)=>G.regions[a].t-G.regions[b].t);G.regions[rs[0]].t++;c.hand--}return true;
+}
+function encamp(r,d){
+ if(G.phase!=='redeploy')return 'Not now';const c=G.combos[P().act],R=G.regions[r];
+ if(!c||pw(c)!=='bivouacking')return 'No encampments';if(R.o!==c.id)return 'Not your region';
+ const used=regsOf(c.id).reduce((s,i)=>s+G.regions[i].enc,0);
+ if(d>0){if(used>=5)return 'All 5 encampments placed';R.enc++}else{if(!R.enc)return 'No encampment here';R.enc--}return true;
+}
+function fortify(r){
+ if(G.phase!=='redeploy')return 'Not now';const c=G.combos[P().act],R=G.regions[r];
+ if(!c||pw(c)!=='fortified')return 'Not Fortified';if(R.o!==c.id)return 'Not your region';
+ if(G.tc.fort)return 'One fortress per turn';if(R.fort)return 'Already fortified';
+ if(regsOf(c.id).filter(i=>G.regions[i].fort).length>=6)return 'All 6 fortresses built';
+ R.fort=1;G.tc.fort=1;log(`${P().name} raises a fortress in ${M.names[r]}.`);return true;
+}
+function hero(r){
+ if(G.phase!=='redeploy')return 'Not now';const c=G.combos[P().act],R=G.regions[r];
+ if(!c||pw(c)!=='heroic')return 'Not Heroic';if(R.o!==c.id)return 'Not your region';
+ if(R.hero){R.hero=0;return true}
+ if(regsOf(c.id).filter(i=>G.regions[i].hero).length>=2)return 'Both heroes are placed — remove one first';
+ R.hero=1;return true;
+}
+function diplomat(q){
+ if(G.phase!=='redeploy')return 'Not now';const c=G.combos[P().act];if(!c||pw(c)!=='diplomat')return 'Not Diplomat';
+ if(q==null||q===''){G.tc.dip=null;return true}q=+q;
+ if(q===G.cur||!G.players[q]||!G.players[q].act)return 'Choose an opponent with an active race';
+ if(G.tc.att[q])return 'You attacked them this turn';G.tc.dip=q;return true;
+}
+function removeCombo(id){
+ const c=G.combos[id];for(const i of regsOf(id))clearR(G.regions[i]);
+ G.rd.push(c.r);G.pd.push(c.p);delete G.combos[id];
+ const p=G.players[c.o];p.dec=p.dec.filter(x=>x!==id);if(p.act===id)p.act=null;
+ log(`The ${RACE[c.r].name} of ${p.name} vanish from the land.`);
+}
+function doDecline(){
+ const p=P(),c=G.combos[p.act];
+ if(c.p!=='spirit')for(const d of p.dec.slice())if(G.combos[d]&&G.combos[d].p!=='spirit')removeCombo(d);
+ c.dec=true;for(const i of regsOf(c.id)){const R=G.regions[i];if(c.r!=='ghouls')R.t=1;R.enc=0;R.hero=0;R.dragon=0;R.hole=0}
+ if(c.r!=='ghouls')c.hand=0;p.dec.push(c.id);p.act=null;
+ log(`${p.name}'s ${RACE[c.r].name} go into decline.`);
+}
+function decline(){
+ const c=G.combos[P().act];if(!c)return 'No active race';
+ if(G.phase==='start'){}
+ else if(G.phase==='redeploy'&&c.p==='stout'){if(c.hand>0&&regsOf(c.id).length)return 'Place your tokens first'}
+ else return 'You can only decline at the start of your turn';
+ doDecline();return endTurn(true);
+}
+function score(apply){
+ const p=P(),mine=Object.values(G.combos).filter(c=>c.o===G.cur);let base=0,parts=[];
+ const add=(n,label)=>{if(n>0)parts.push([label,n])};
+ for(const c of mine){const rs=regsOf(c.id);base+=rs.length;
+  if(c.r==='dwarves')add(rs.filter(i=>M.sym[i]==='mine').length,'Dwarves · mines');
+  if(!c.dec){
+   const cntT=t=>rs.filter(i=>M.terr[i]===t).length;
+   if(c.r==='humans')add(cntT('farm'),'Humans · farmland');
+   if(c.r==='wizards')add(rs.filter(i=>M.sym[i]==='magic').length,'Wizards · magic');
+   if(c.r==='orcs')add(G.tc.ne||0,'Orcs · pillage');
+   if(c.p==='forest')add(cntT('forest'),'Forest');if(c.p==='hill')add(cntT('hill'),'Hill');if(c.p==='swamp')add(cntT('swamp'),'Swamp');
+   if(c.p==='merchant')add(rs.length,'Merchant');if(c.p==='pillaging')add(G.tc.ne||0,'Pillaging');
+   if(c.p==='alchemist')add(2,'Alchemist');if(c.p==='fortified')add(rs.filter(i=>G.regions[i].fort).length,'Fortresses');
+   if(c.p==='wealthy'&&!c.wp){add(7,'Wealthy');if(apply)c.wp=1}}}
+ const total=base+parts.reduce((s,x)=>s+x[1],0);
+ if(apply){p.coins+=total;p.earned=(p.earned||0)+total;log(`${p.name} scores ${total} (${base} regions${parts.map(x=>`, +${x[1]} ${x[0]}`).join('')}).`)}
+ return{base,parts,total};
+}
+function endTurn(declined){
+ if(!declined){if(G.phase!=='redeploy')return 'Finish conquering first';
+  const c=G.combos[P().act];if(c&&c.hand>0&&regsOf(c.id).length)return 'Place all tokens in hand first'}
+ if(G.tc.dip!=null){G.peace[G.cur]=G.tc.dip;log(`${P().name} signs a peace with ${G.players[G.tc.dip].name}.`)}
+ score(true);next();return true;
+}
+function endGhouls(){
+ if(G.phase==='ghoul')finishConquest();
+ if(G.phase!=='gredeploy')return 'Not now';
+ const c=G.combos[force()];if(c&&c.hand>0&&regsOf(c.id).length)return 'Place all Ghoul tokens first';
+ toMain();return true;
+}
+function next(){
+ G.cur=(G.cur+1)%G.np;
+ if(G.cur===0){G.turn++;if(G.turn>G.maxT){G.over=true;G.phase='over';
+   const best=Math.max(...G.players.map(p=>p.coins));
+   log(`The age ends. ${G.players.filter(p=>p.coins===best).map(p=>p.name).join(' & ')} win${G.players.filter(p=>p.coins===best).length>1?'':'s'} with ${best} coins.`);return}
+  log(`— Turn ${G.turn} —`)}
+ beginTurn();
+}
+function targets(mode){
+ map();const out={};if(!G||G.over)return out;
+ for(let r=0;r<M.n;r++){
+  if(mode==='dragon'){if(dragonOk(r)===true)out[r]=1}
+  else if(mode==='sorcery'){if(sorcOk(r)===true)out[r]=1}
+  else if(inConquest()){const id=force();if(!id)continue;const k=costOf(id,r);if(k.ok)out[r]=needFor(r)}}
+ return out;
+}
+/* ---------- bots ---------- */
+const BOT_NAMES=['Ysolde','Brannoc','Mirela','Thorvald','Esk','Odalys','Garrick','Ilsa','Corvin','Nessa','Hadrin','Wenna','Alaric','Seren'];
+const turnsLeft=()=>G.maxT-G.turn+1;               // including this one
+const leader=()=>{let b=-1,bv=-1;G.players.forEach((p,i)=>{if(i!==G.cur&&p.coins>bv){bv=p.coins;b=i}});return b};
+const landN=()=>M.terr.filter(t=>t!=='sea'&&t!=='lake').length;
+function holdBonus(c,r){const t=M.terr[r],s=M.sym[r];let v=0;
+ if(c.r==='dwarves'&&s==='mine')v++;if(c.dec)return v;
+ if(c.r==='humans'&&t==='farm')v++;if(c.r==='wizards'&&s==='magic')v++;
+ if((c.p==='forest'&&t==='forest')||(c.p==='hill'&&t==='hill')||(c.p==='swamp'&&t==='swamp'))v++;
+ if(c.p==='merchant')v++;return v}
+const SPECIAL={amazons:3,skeletons:2,sorcerers:2,trolls:1.5,ghouls:1.5,elves:1,halflings:1,tritons:1,giants:.5,orcs:1,
+ commando:2.5,flying:2,mounted:1.5,dragonmaster:2,berserk:1.5,bivouacking:1.5,heroic:1,diplomat:1,seafaring:.8,spirit:1.5,underworld:.8,stout:.5,fortified:1};
+function comboValue(m,i,lv){
+ const R=RACE[m.r],Pw=POW[m.p],tok=R.n+Pw.n,left=turnsLeft();
+ if(lv==='medium')return tok+m.c-i*1.3;
+ const L=landN(),hold=Math.min(L/G.np,tok/2.4),frac=f=>M.terr.filter((t,r)=>f(t,r)).length/Math.max(1,L);
+ let per=0;const yrs=Math.min(left,4);
+ if(m.r==='humans')per+=hold*frac(t=>t==='farm');if(m.r==='wizards')per+=hold*frac((t,r)=>M.sym[r]==='magic');
+ if(m.r==='dwarves')per+=hold*frac((t,r)=>M.sym[r]==='mine')*1.4;if(m.r==='orcs')per+=hold*.35;
+ if(m.p==='forest')per+=hold*frac(t=>t==='forest');if(m.p==='hill')per+=hold*frac(t=>t==='hill');if(m.p==='swamp')per+=hold*frac(t=>t==='swamp');
+ if(m.p==='merchant')per+=hold;if(m.p==='alchemist')per+=2;if(m.p==='pillaging')per+=hold*.35;if(m.p==='fortified')per+=1.2;
+ const tv=.6*yrs;
+ return (tok+(SPECIAL[m.r]||0)+(SPECIAL[m.p]||0))*tv+per*yrs*.8+(m.p==='wealthy'?7:0)+m.c-i;
+}
+function botPick(lv){
+ const p=P(),opts=G.market.map((m,i)=>i).filter(i=>i<=p.coins);
+ if(lv==='easy'){const few=opts.slice(0,3);return few[Math.floor(Math.random()*few.length)]}
+ let b=0,bv=-1e9;for(const i of opts){const v=comboValue(G.market[i],i,lv)+(Math.random()-.5)*(lv==='medium'?1:.3);if(v>bv){bv=v;b=i}}return b;
+}
+function availNext(c){return c.hand+regsOf(c.id).reduce((s,i)=>s+G.regions[i].t-1,0)+(c.r==='amazons'?4:0)}
+function shouldDecline(lv){
+ const c=G.combos[P().act],left=turnsLeft()-1,av=availNext(c),regs=regsOf(c.id).length;
+ if(left<=0)return false;
+ if(lv==='easy')return(av<3&&Math.random()<.5)||Math.random()<.03;
+ if(lv==='medium')return av<4||(av<6&&regs>=8);
+ // hard: weigh a spent race against the best fresh combo on offer
+ if(av<4||(av<6&&regs>=8))return true;
+ const best=Math.max(...G.market.map((m,i)=>i<=P().coins?RACE[m.r].n+POW[m.p].n-i*.5:0));
+ if(av<=5&&best>=9)return true;
+ if(av<=7&&best>=av+6&&left>=2)return true;
+ return false;
+}
+function threat(id,r){
+ const R=G.regions[r];if(R.hole||R.hero||R.dragon)return 0;let t=0;
+ for(const a of M.adj[r]){if(isWater(a))continue;const A=G.regions[a];if(A.o===id)continue;
+  if(A.o){const oc=G.combos[A.o];if(oc.o===G.cur)continue;t+=oc.dec?.6:2+A.t*.3}else t+=A.lt?.8:.5}
+ if(M.edge[r])t+=.4;return t;
+}
+function targetValue(id,r,lv){
+ const c=G.combos[id],R=G.regions[r];let v=1+holdBonus(c,r);
+ const ne=R.o||R.lt;if(!c.dec&&ne&&(c.r==='orcs'||c.p==='pillaging'))v+=1;if(!c.dec&&ne&&c.r==='skeletons')v+=.5;
+ if(lv==='hard'){
+  if(R.o){const oc=G.combos[R.o];v+=oc.dec?.3:.8;if(oc.o===leader())v+=.6}
+  v+=.18*M.adj[r].filter(a=>G.regions[a].o===id).length;
+  v-=.07*M.adj[r].filter(a=>!isWater(a)&&G.regions[a].o!==id).length;
+  if(M.terr[r]==='mount')v+=.25;
+  if(turnsLeft()===1)v=1+holdBonus(c,r)+(ne&&(c.r==='orcs'||c.p==='pillaging')?1:0);
+ }
+ return v;
+}
+function botConquer(lv){
+ const id=force(),c=G.combos[id],R=Math.random;
+ if(G.tc.final||!c)return finishConquest();
+ if(G.phase==='conquer'&&!c.dec){
+  if(c.r==='sorcerers'){const ts=[];for(let r=0;r<M.n;r++)if(sorcOk(r)===true)ts.push(r);
+   if(ts.length&&(lv!=='easy'||R()<.6)){ts.sort((a,b)=>targetValue(id,b,lv)-targetValue(id,a,lv));return sorcery(ts[0])}}
+  if(c.p==='dragonmaster'&&!G.tc.dragon&&c.hand>=1){const ts=[];for(let r=0;r<M.n;r++)if(dragonOk(r)===true)ts.push([r,costOf(id,r).cost]);
+   if(ts.length){ts.sort((a,b)=>b[1]-a[1]);if(lv==='easy'?R()<.5:ts[0][1]>=3)return dragon(lv==='easy'?ts[Math.floor(R()*ts.length)][0]:ts[0][0])}}
+  if(c.p==='berserk'&&G.tc.bz==null&&Object.keys(targets()).length)return berserk();
+ }
+ const t=targets(),keys=Object.keys(t).map(Number),aff=keys.filter(r=>t[r]<=c.hand),canFinal=c.hand>0&&pw(c)!=='berserk';
+ if(lv==='easy'){
+  if(aff.length&&R()<.85)return conquer(aff[Math.floor(R()*aff.length)]);
+  if(keys.length&&canFinal&&R()<.3)return finalConquest(keys[Math.floor(R()*keys.length)]);
+  return finishConquest();
+ }
+ if(aff.length){let b=aff[0],bv=-1e9;
+  for(const r of aff){const v=lv==='hard'?targetValue(id,r,lv)/t[r]:(1+holdBonus(c,r))/t[r]+R()*.15;if(v>bv){bv=v;b=r}}
+  return conquer(b)}
+ if(canFinal&&keys.length){const gaps=keys.map(r=>[r,t[r]-c.hand]).sort((a,b)=>a[1]-b[1]||targetValue(id,b[0],lv)-targetValue(id,a[0],lv));
+  const gap=gaps[0][1];if(gap<=1||(lv==='hard'&&gap<=2&&turnsLeft()===1))return finalConquest(gaps[0][0])}
+ return finishConquest();
+}
+function botRedeploy(lv){
+ const id=force(),c=G.combos[id],rs=regsOf(id),R=Math.random;
+ if(rs.length){
+  spread();
+  if(G.phase==='redeploy'&&!c.dec){
+   const ranked=rs.slice().sort((a,b)=>lv==='easy'?R()-.5:threat(id,b)-threat(id,a));
+   if(c.p==='bivouacking'){for(const i of rs)G.regions[i].enc=0;for(let k=0;k<5;k++)G.regions[ranked[k%ranked.length]].enc++}
+   if(c.p==='fortified'&&!G.tc.fort){const f=ranked.find(i=>!G.regions[i].fort);if(f!=null)fortify(f)}
+   if(c.p==='heroic'){for(const i of rs)G.regions[i].hero=0;ranked.filter(i=>!G.regions[i].hole&&!G.regions[i].dragon).slice(0,2).forEach(i=>G.regions[i].hero=1)}
+   if(c.p==='diplomat'){const qs=G.players.map((q,i)=>i).filter(i=>i!==G.cur&&G.players[i].act&&!G.tc.att[i]);
+    if(qs.length){const pres=i=>rs.reduce((s,r)=>s+M.adj[r].filter(a=>{const o=G.regions[a].o;return o&&G.combos[o].o===i&&!G.combos[o].dec}).length,0);
+     qs.sort((a,b)=>lv==='easy'?R()-.5:pres(b)-pres(a));G.tc.dip=qs[0]}}
+  }
+ }
+ if(G.phase==='gredeploy'){const r=endGhouls();return r===true?r:(spread(),endGhouls())}
+ if(c&&!c.dec&&c.p==='stout'&&lv!=='easy'&&turnsLeft()>1&&availNext(c)<(lv==='hard'?5:4)){const r=decline();if(r===true)return r}
+ if(c&&c.hand>0&&rs.length)spread();
+ return endTurn();
+}
+function botStep(){
+ if(!G||G.over)return false;const p=P(),lv=p.bot;if(!lv)return false;
+ let r;
+ switch(G.phase){
+  case 'pick':r=pick(botPick(lv));if(r!==true)r=pick(0);break;
+  case 'start':r=shouldDecline(lv)?decline():startConquest();if(r!==true)r=startConquest();break;
+  case 'conquer':case 'ghoul':r=botConquer(lv);if(r!==true)r=G.phase==='ghoul'?endGhouls():finishConquest();break;
+  case 'redeploy':case 'gredeploy':r=botRedeploy(lv);if(r!==true){spread();r=G.phase==='gredeploy'?endGhouls():endTurn()}break;
+  default:r=false}
+ return r===true;
+}
+/* ---------- experience ---------- */
+const XP={win:100,land:5,coin:1};
+const TITLES=['Wanderer','Squire','Captain','Warlord','Marshal','Overlord','Conqueror','Emperor','Legend'];
+function xpFor(i){const p=G.players[i],best=Math.max(...G.players.map(q=>q.coins)),won=G.over&&p.coins===best;
+ const lands=p.conq||0,coins=p.earned||0,w=won?XP.win:0;return{won,lands,coins,win:w,landXP:lands*XP.land,coinXP:coins*XP.coin,total:w+lands*XP.land+coins*XP.coin}}
+function levelOf(xp){xp=Math.max(0,Math.floor(+xp||0));let L=1,need=200;while(xp>=need){xp-=need;L++;need+=100}return{L,into:xp,need,title:TITLES[Math.min(L-1,TITLES.length-1)]}}
+return{XP,xpFor,levelOf,BOT_NAMES,botStep,GX,GY,C,MW,MH,COLORS,RACES,POWERS,RACE,POW,TERR,SYM,TURNS,genMap,newGame,load,G:()=>G,M:()=>map(),
+ regsOf,force,tokensOf,costOf,needFor,cname,score,targets,dragonOk,sorcOk,reach,
+ pick,startConquest,abandon,conquer,finalConquest,berserk,dragon,sorcery,finishConquest,adjust,spread,encamp,fortify,hero,diplomat,decline,endTurn,endGhouls};
+})();
+
+</script>
+<script>
+{
+const E=window.CR;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+/* ---------- original icon set (24×24 strokes) ---------- */
+const IC={
+amazons:'M7 3c9 3 9 15 0 18M7 3v18M3 12h16M16 9l3 3-3 3',
+dwarves:'M12 3v18M12 5c4-2 8 0 8 4s-4 6-8 4M12 5c-3 1-5 2-5 4s2 3 5 4',
+elves:'M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19l9-9',
+ghouls:'M6 21v-7l-2-3M10 21V9L9 4M14 21V9l1-5M18 21v-7l2-3M6 14h12',
+giants:'M6 21l5-9M11 12c-2-3 0-9 4-9s5 4 3 7-5 4-7 2z',
+halflings:'M5 21v-9a7 7 0 0 1 14 0v9zM3 21h18M15 15v1',
+humans:'M12 3l7 3v6c0 5-3 8-7 9-4-1-7-4-7-9V6zM12 7v10M8 11h8',
+orcs:'M4 9c0 7 4 11 8 11s8-4 8-11zM8 13l1-4M16 13l-1-4M9 16h6',
+ratmen:'M3 14c3-5 9-7 15-3 2 1 3 2 3 3-4 2-12 3-18 0zM8 9a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5M15 12h.5M3 14c-1 3 1 6 5 7',
+skeletons:'M6 11a6 6 0 0 1 12 0v4h-2v3H8v-3H6zM9.5 11h.5M14 11h.5M10.5 18v-2M13.5 18v-2',
+sorcerers:'M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM8 21h8l-1-4H9zM10 8.5a2 2 0 0 1 2-1.5',
+tritons:'M12 21V7M6 3v4a6 6 0 0 0 12 0V3M12 3v4',
+trolls:'M3 19c0-7 4-12 9-12s9 5 9 12zM9 13h1M14 13h1M10 16h4',
+wizards:'M4 20h16M7 20l5-17 5 17M9.5 13h5M15 6l1-2 1 2-1 1z',
+alchemist:'M9 3h6M10 3v6l-5 10h14l-5-10V3M7.5 15h9',
+berserk:'M13 2 5 14h6l-1 8 8-12h-6z',
+bivouacking:'M3 20 12 4l9 16zM12 4v16M9 20l3-6 3 6',
+commando:'M12 2l2 4v9h-4V6zM7 15h10M12 15v6',
+diplomat:'M6 4h11a2 2 0 0 1 0 4H8v11a2 2 0 0 1-4 0V6a2 2 0 0 1 2-2M11 12h6M11 16h6',
+dragonmaster:'M3 18c4-1 7-4 8-9 2 3 5 4 10 3-2 4-6 6-11 6zM11 9l1-5 2 4M3 18l2 3',
+flying:'M12 12C10 7 6 5 2 5c1 5 5 8 10 7zM12 12c2-5 6-7 10-7-1 5-5 8-10 7zM12 12v8',
+forest:'M12 3l6 9h-3l4 6H5l4-6H6zM12 18v3',
+fortified:'M6 21V9h12v12zM6 9V4h3v2h2V4h2v2h2V4h3v5M10 21v-5h4v5',
+heroic:'M8 3l4 6 4-6M12 21a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 13l1 2h2l-1.5 1.5.5 2-2-1-2 1 .5-2L9 15h2z',
+hill:'M2 19c3-6 7-6 10 0M8 19c3-8 9-9 14 0M2 19h20',
+merchant:'M9 3h6l-2 3h-2zM12 6c-5 1-8 6-7 10 1 4 13 4 14 0 1-4-2-9-7-10M10 14h4M12 12v4',
+mounted:'M6 4v8a6 6 0 0 0 12 0V4M9.5 4v8a2.5 2.5 0 0 0 5 0V4',
+pillaging:'M12 3c3 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3 0-5 1-8z',
+seafaring:'M3 15h18l-3 5H6zM12 3v12M12 4l6 8h-6',
+spirit:'M6 21V10a6 6 0 0 1 12 0v11l-2-2-2 2-2-2-2 2-2-2zM10 11h.5M14 11h.5',
+stout:'M5 5h10v15H5zM15 8h3v7h-3M8 9v8M11.5 9v8',
+swamp:'M6 21V10M12 21V5M18 21v-8M6 10c-1-2 0-4 1-5M12 5c-1-1-1-2 0-3M3 21h18',
+underworld:'M3 21v-9a9 9 0 0 1 18 0v9M8 21v-5a4 4 0 0 1 8 0v5',
+wealthy:'M6 7a6 2.5 0 1 0 12 0 6 2.5 0 1 0-12 0M6 7v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V7M6 11v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-4',
+magic:'M12 2l5 7-5 13-5-13zM7 9h10M12 2v20',
+mine:'M4 9c5-5 11-5 16 0M12 5 7 21',
+cavern:'M3 20c0-8 4-14 9-14s9 6 9 14M9 20c0-4 1-7 3-7s3 3 3 7',
+tribe:'M9 3h6v18H9zM9 8h6M9 13h6M11 5.5h.5M13 5.5h.5M7 10h2M15 10h2',
+farm:'M12 21V7M12 9c-2-1-3-3-3-5 2 1 3 3 3 5zM12 9c2-1 3-3 3-5-2 1-3 3-3 5zM12 14c-2-1-3-3-3-5 2 1 3 3 3 5zM12 14c2-1 3-3 3-5-2 1-3 3-3 5z',
+mount:'M2 20 9 7l4 6 2-3 7 10zM7.5 10l1.5 1 1.5-1',
+sea:'M2 9c3-3 5 3 8 0s5 3 8 0 3 1 4 0M2 15c3-3 5 3 8 0s5 3 8 0 3 1 4 0',
+lair:'M4 19c0-5 3-8 8-8s8 3 8 8zM8 11l2-4 2 3 2-4 2 5',
+hole:'M3 15c0-3 4-5 9-5s9 2 9 5-4 5-9 5-9-2-9-5zM7 15c1-1 3-2 5-2s4 1 5 2',
+coin:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v10M9 9.5c0-1 1.3-2 3-2s3 .8 3 2-1.3 1.6-3 2-3 1-3 2 1.3 2 3 2 3-1 3-2'};
+IC.forestT=IC.forest;IC.hillT=IC.hill;IC.swampT=IC.swamp;IC.lake=IC.sea;
+const icon=(k,cls='ic')=>`<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true"><path d="${IC[k]||''}"/></svg>`;
+const svgIcon=(k,x,y,s,col,w=2.2)=>`<g transform="translate(${x-s/2},${y-s/2}) scale(${s/24})"><path d="${IC[k]||''}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
+const fg=h=>lum(h)>.62?'#1d1a14':'#fff';
+const raceBadge=r=>`<span class="badge" style="background:${E.RACE[r].col};color:${fg(E.RACE[r].col)}" title="${E.RACE[r].name}">${icon(r)}</span>`;
+const powBadge=p=>`<span class="pbadge" title="${E.POW[p].name}">${icon(p)}</span>`;
+const coinIc=`<svg viewBox="0 0 24 24" class="ic" style="width:16px;height:16px"><path d="${IC.coin}"/></svg>`;
+
+/* ---------- map rendering ---------- */
+const TCOL={farm:'#e3c869',forest:'#4a8a4c',hill:'#a9c45d',mount:'#a19584',swamp:'#6e8c73',sea:'#2f6fa6',lake:'#4f9cc9'};
+const DEFS=x=>`<defs>
+<pattern id="${x}p-farm" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><path d="M0 4h16M0 12h16" stroke="#b89632" stroke-width="2" opacity=".55"/></pattern>
+<pattern id="${x}p-forest" width="26" height="24" patternUnits="userSpaceOnUse"><path d="M7 4l6 10H1zM20 14l5 8H15z" fill="#2c6135"/><path d="M7 14v3M20 22v2" stroke="#4a3520" stroke-width="2"/></pattern>
+<pattern id="${x}p-hill" width="30" height="18" patternUnits="userSpaceOnUse"><path d="M2 15q7-11 14 0M17 7q5-7 10 0" fill="none" stroke="#7e9a3a" stroke-width="2.2"/></pattern>
+<pattern id="${x}p-mount" width="34" height="28" patternUnits="userSpaceOnUse"><path d="M2 25l10-17 10 17z" fill="#857868"/><path d="M12 8l4 6-4-2-4 2z" fill="#f1ece4"/><path d="M20 26l7-11 7 11z" fill="#8e8170"/></pattern>
+<pattern id="${x}p-swamp" width="22" height="18" patternUnits="userSpaceOnUse"><path d="M5 15v-7M8 15V6M11 15v-5" stroke="#3d5a48" stroke-width="1.8"/><ellipse cx="17" cy="14" rx="4" ry="1.6" fill="#4f7f86" opacity=".8"/></pattern>
+<pattern id="${x}p-sea" width="36" height="16" patternUnits="userSpaceOnUse"><path d="M0 9q4.5-5 9 0t9 0 9 0 9 0" fill="none" stroke="#8fc2e6" stroke-width="1.8" opacity=".7"/></pattern>
+<pattern id="${x}p-lake" width="28" height="14" patternUnits="userSpaceOnUse"><path d="M0 8q3.5-4 7 0t7 0 7 0 7 0" fill="none" stroke="#c4e3f5" stroke-width="1.6" opacity=".75"/></pattern>
+<radialGradient id="${x}vign" cx="50%" cy="50%" r="70%"><stop offset="60%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".28"/></radialGradient>
+<filter id="${x}sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-opacity=".45"/></filter>
+</defs>`;
+function staticMap(M,withPlaques=true,x='g'){
+ let s=DEFS(x),fills='',pat='',bord='',pl='';
+ for(let r=0;r<M.n;r++){const t=M.terr[r],d=M.paths[r];
+  fills+=`<path ${x==="g"?`class="reg" data-r="${r}"`:""} d="${d}" fill="${TCOL[t]}" fill-rule="evenodd"/>`;
+  pat+=`<path d="${d}" fill="url(#${x}p-${t})" fill-rule="evenodd" pointer-events="none"/>`;
+  bord+=`<path d="${d}"/>`;
+  if(withPlaques&&t!=='sea'&&t!=='lake'){const[x,y]=M.a2[r];const sy=M.sym[r];const w=sy?48:26;
+   pl+=`<g transform="translate(${x},${y})" filter="url(#${x}sh)"><rect x="${-w/2}" y="-13" width="${w}" height="26" rx="13" fill="#fbf6e9" stroke="#6b5532" stroke-width="1.2"/>`+
+    svgIcon(t==='forest'?'forest':t==='hill'?'hill':t==='swamp'?'swamp':t,sy?-11:0,0,17,'#4a3a22',2)+(sy?svgIcon(sy,11,0,17,sy==='magic'?'#7b3fc4':sy==='mine'?'#8a5a1c':'#333',2.2):'')+`</g>`}}
+ s+=`<rect width="1200" height="800" fill="#2f6fa6"/><g>${fills}</g><g>${pat}</g><rect width="1200" height="800" fill="url(#${x}vign)" pointer-events="none"/>`;
+ s+=`<g fill="none" stroke="#2b2216" stroke-width="3.2" stroke-linejoin="round" pointer-events="none">${bord}</g><g fill="none" stroke="#f7edd2" stroke-width="1" stroke-opacity=".35" stroke-linejoin="round" pointer-events="none" transform="translate(.8 .8)">${bord}</g>`;
+ s+=`<g pointer-events="none">${pl}</g>${x==="g"?'<g id="dyn" pointer-events="none"></g>':""}<rect x="2" y="2" width="1196" height="796" fill="none" stroke="#2b2216" stroke-width="5" rx="6" pointer-events="none"/>`;
+ return s;
+}
+/* hero map on home screen */
+{const hm=E.genMap(4,20261202);$('#heroMap').innerHTML=staticMap(hm,false,'h');}
+
+/* ---------- app state ---------- */
+const S={mode:null,me:null,code:null,room:null,seats:[],db:null,sel:null,act:null,undo:[],mapKey:'',unsub:[],writing:false,dirty:false,lastTurnKey:''};
+const G=()=>E.G();
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
+function show(id){for(const x of ['home','lobby','game'])$('#'+x).classList.toggle('hide',x!==id)}
+const myName=()=>($('#nm').value.trim()||'Ruler').slice(0,18);
+$('#nm').value=LS.get('cr_name')||'';$('#nm').addEventListener('change',()=>LS.set('cr_name',$('#nm').value.trim()));
+
+/* local names */
+const LV={easy:'Easy bot',medium:'Medium bot',hard:'Hard bot'};
+function drawLocalNames(){const n=+$('#lcount').value,old=[...document.querySelectorAll('#lnames input')].map(i=>i.value),oldT=[...document.querySelectorAll('#lnames select')].map(i=>i.value);
+ $('#lnames').innerHTML=Array.from({length:n},(_,i)=>{const t=oldT[i]||(i===0?'human':'human');
+  return `<div class="lrow"><input aria-label="Player ${i+1} name" maxlength="18" value="${esc(old[i]||(i===0&&$('#nm').value.trim())||'Player '+(i+1))}" style="border-left:6px solid ${E.COLORS[i]}"><select aria-label="Player ${i+1} type">${[['human','Human'],['easy','Easy bot'],['medium','Medium bot'],['hard','Hard bot']].map(([v,l])=>`<option value="${v}" ${v===t?'selected':''}>${l}</option>`).join('')}</select></div>`}).join('')}
+$('#lnames').addEventListener('change',e=>{const sel=e.target.closest('select');if(!sel)return;const inp=sel.parentElement.querySelector('input'),used=new Set([...document.querySelectorAll('#lnames input')].map(x=>x.value));
+ if(sel.value!=='human'&&/^Player \d+$/.test(inp.value)){const nm=E.BOT_NAMES.find(b=>!used.has(b));if(nm)inp.value=nm}
+ else if(sel.value==='human'&&E.BOT_NAMES.includes(inp.value))inp.value='Player '+([...document.querySelectorAll('#lnames .lrow')].indexOf(sel.parentElement)+1)});
+$('#lcount').addEventListener('change',drawLocalNames);drawLocalNames();
+$('#bLocal').addEventListener('click',()=>{
+ const rows=[...document.querySelectorAll('#lnames .lrow')].map((r,i)=>{const t=r.querySelector('select').value;return{uid:'local'+i,name:(r.querySelector('input').value.trim()||'Player '+(i+1)).slice(0,18),bot:t==='human'?null:t}});
+ S.mode='local';S.code=null;S.undo=[];E.newGame(rows,Math.floor(Math.random()*1e9));enterGame()});
+
+/* ---------- online ---------- */
+const snapData=s=>{if(s==null)return null;if(typeof s.data==='function'){const d=s.data();return d==null?null:d}if(s.exists===false)return null;return s};
+const docsOf=qs=>{if(!qs)return[];const a=Array.isArray(qs)?qs:(qs.docs||[]);return a.map(d=>typeof d.data==='function'?d.data():d).filter(Boolean)};
+const roomRef=()=>S.db.doc('rooms/'+S.code);
+const safeId=s=>String(s).replace(/[^A-Za-z0-9_-]/g,'_').slice(0,80);
+function genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=A[Math.floor(Math.random()*A.length)];return c}
+/* HTTP room service (used when hosted outside claude.ai, e.g. Cloudflare Pages + D1) */
+let SECRET=LS.get('cr_secret');if(!SECRET||SECRET.length<24){SECRET=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');LS.set('cr_secret',SECRET)}
+function httpDb(){
+ const call=async(method,url,body)=>{const r=await fetch(url,{method,cache:'no-store',headers:{'content-type':'application/json','x-uid':S.me,'x-secret':SECRET},body:body===undefined?undefined:JSON.stringify(body)});
+  let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j};
+ const poll=(fn,ms)=>{let stop=false,timer;const run=async()=>{if(stop)return;try{await fn()}catch(e){}if(!stop)timer=setTimeout(run,document.hidden?ms*5:ms)};run();return()=>{stop=true;clearTimeout(timer)}};
+ const q=p=>'?path='+encodeURIComponent(p);
+ return{
+  doc(path){return{
+   get:async()=>(await call('GET','/api/doc'+q(path))).data??null,
+   set:async d=>{await call('PUT','/api/doc'+q(path),d)},
+   delete:async()=>{await call('DELETE','/api/doc'+q(path))},
+   onSnapshot(cb,err){let ver=-1;return poll(async()=>{try{const j=await call('GET','/api/doc'+q(path)+'&since='+ver);if(!j.same&&j.ver!==ver){ver=j.ver;cb(j.data??null)}}catch(e){err&&err(e);throw e}},1200)}}},
+  collection(path){return{onSnapshot(cb,err){let sig='';return poll(async()=>{try{const j=await call('GET','/api/list'+q(path));const sg=JSON.stringify(j.items);if(sg!==sig){sig=sg;cb((j.items||[]).map(x=>x.data))}}catch(e){err&&err(e);throw e}},2000)}}}
+ }}
+(async()=>{
+ await null;
+ let fallback=LS.get('cr_uid');if(!fallback){fallback='g'+Math.random().toString(36).slice(2,12);LS.set('cr_uid',fallback)}
+ S.me=fallback;
+ try{const cl=window.claude;if(!cl||!cl.use)throw 0;
+  const [db,user]=await Promise.all([cl.use('db'),cl.use('user')]);
+  if(user&&user.id){try{const id=await user.id();if(id){S.me=String(id);S.acct=true}}catch(e){}}
+  S.db=db||null}catch(e){S.db=null}
+ if(!S.db&&!(window.claude&&window.claude.use)&&/^https?:$/.test(location.protocol)){
+  try{const r=await fetch('/api/health',{cache:'no-store'});const j=await r.json();if(r.ok&&j.ok){S.db=httpDb();S.http=true;S.acct=true}}catch(e){}}
+ if(S.db){$('#netmsg').textContent=S.http?'Room service ready. Share the room code with your friends.':'Room service ready. Friends need access to this page that lets them interact, not view only.';
+  const last=LS.get('cr_last');if(last){$('#rejoin').classList.remove('hide');$('#rejoin').innerHTML=`<button id="bRe">Rejoin room ${esc(last)}</button>`;$('#bRe').addEventListener('click',()=>joinRoom(last))}}
+ homeRecord();
+ if(!S.db){$('#netmsg').textContent=window.claude&&window.claude.use?'Online rooms are unavailable in this view (sign in to claude.ai to use them). Pass-and-play still works.':'Online rooms are unavailable right now. Pass-and-play still works.';$('#bCreate').disabled=true;$('#bJoin').disabled=true}
+})();
+$('#bCreate').addEventListener('click',async()=>{
+ if(!S.db)return;$('#bCreate').disabled=true;
+ try{let code;for(let t=0;t<8;t++){code=genCode();const ex=snapData(await S.db.doc('rooms/'+code).get());if(!ex)break}
+  await S.db.doc('rooms/'+code).set({code,host:S.me,status:'lobby',at:Date.now(),v:0,state:''});await joinRoom(code)}
+ catch(e){toast('Could not create a room: '+(e&&e.message||e))}finally{$('#bCreate').disabled=false}});
+$('#bJoin').addEventListener('click',()=>joinRoom($('#jcode').value));
+$('#jcode').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom($('#jcode').value)});
+function unsubAll(){for(const u of S.unsub)try{typeof u==='function'&&u()}catch(e){}S.unsub=[]}
+async function joinRoom(raw){
+ if(!S.db)return;const code=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<4){toast('Enter the room code');return}
+ LS.set('cr_name',myName());
+ try{const d=snapData(await S.db.doc('rooms/'+code).get());if(!d){toast('No room with code '+code);return}
+  S.mode='online';S.code=code;S.room=d;S.undo=[];LS.set('cr_last',code);
+  if(d.status==='lobby')await S.db.doc('rooms/'+code+'/seats/'+safeId(S.me)).set({uid:S.me,name:myName(),at:Date.now()});
+  unsubAll();
+  const timer=setTimeout(()=>toast('The room is slow to answer — still trying…'),10000);
+  S.unsub.push(roomRef().onSnapshot(s=>{clearTimeout(timer);onRoom(snapData(s))},e=>{clearTimeout(timer);toast('Room connection error: '+(e&&e.message||e))}));
+  S.unsub.push(S.db.collection('rooms/'+code+'/seats').onSnapshot(qs=>{S.seats=docsOf(qs).sort((a,b)=>a.at-b.at);if(S.room&&S.room.status==='lobby')drawLobby()},()=>{}));
+  if(d.status==='lobby'){show('lobby');drawLobby()}else onRoom(d);
+ }catch(e){toast('Could not join: '+(e&&e.message||e))}}
+function onRoom(d){
+ if(!d){toast('This room no longer exists');leave();return}
+ S.room=d;
+ if(d.status==='lobby'){show('lobby');drawLobby();return}
+ if(!d.state)return;
+ let g;try{g=JSON.parse(d.state)}catch(e){return}
+ const cur=G();const mine=cur&&(canAct()||drivesBot());
+ if(!cur||S.mode!=='online'||g.v>cur.v||(!mine&&g.v!==cur.v)){
+  E.load(g);if($('#game').classList.contains('hide'))enterGame();else render()}
+}
+const roomBots=()=>Array.isArray(S.room&&S.room.bots)?S.room.bots.filter(b=>b&&LV[b.level]):[];
+function lineup(){const bots=roomBots(),humans=S.seats.slice(0,Math.max(1,6-bots.length));
+ return humans.map(s=>({uid:s.uid,name:String(s.name||'Ruler').slice(0,18),bot:null})).concat(bots.slice(0,6-humans.length).map(b=>({uid:b.id,name:String(b.name).slice(0,18),bot:b.level})))}
+function drawLobby(){
+ $('#lcode').textContent=S.code;const host=S.room&&S.room.host===S.me,L=lineup();
+ $('#seats').innerHTML=L.map((s,i)=>`<div class="seat"><span class="dot" style="background:${E.COLORS[i]}"></span><b>${esc(s.name)}</b>${s.bot?`<span class="bottag">${LV[s.bot]}</span>`:''}${s.uid===S.me?'<span class="mut">(you)</span>':''}${S.room.host===s.uid?'<span class="chip" style="margin-left:auto">host</span>':''}${s.bot&&host?`<button class="sm" style="margin-left:auto" data-rmbot="${esc(s.uid)}" aria-label="Remove ${esc(s.name)}">Remove</button>`:''}</div>`).join('')+
+  (S.seats.length>L.filter(x=>!x.bot).length?`<div class="small mut">${S.seats.length-L.filter(x=>!x.bot).length} more will watch as spectators.</div>`:'')+
+  Array.from({length:Math.max(0,2-L.length)},()=>`<div class="seat mut">Waiting for a ruler…</div>`).join('');
+ $('#botAdd').classList.toggle('hide',!host||L.length>=6);
+ $('#bStart').classList.toggle('hide',!host);$('#bStart').disabled=L.length<2;
+ $('#lmsg').textContent=host?(L.length<2?'You need at least 2 players — invite friends or add bots.':`${L.length} players ready — start when everyone is in. Bots play from your device, so keep this page open.`):'Waiting for the host to start the game…';
+}
+async function setBots(bots){try{await roomRef().set({...S.room,bots})}catch(e){toast('Could not update bots: '+(e&&e.message||e))}}
+$('#bAddBot').addEventListener('click',()=>{const bots=roomBots();if(lineup().length>=6)return;
+ const used=new Set(lineup().map(x=>x.name));const name=E.BOT_NAMES.find(n=>!used.has(n))||'Bot';
+ setBots(bots.concat({id:'bot-'+Math.random().toString(36).slice(2,9),name,level:$('#botLv').value}))});
+$('#seats').addEventListener('click',e=>{const b=e.target.closest('[data-rmbot]');if(b)setBots(roomBots().filter(x=>x.id!==b.dataset.rmbot))});
+$('#bCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(S.code);toast('Code copied')}catch(e){toast('Copy failed — the code is '+S.code)}});
+$('#bStart').addEventListener('click',async()=>{
+ const L=lineup();if(L.length<2)return;
+ const g=E.newGame(L,Math.floor(Math.random()*1e9));
+ try{await roomRef().set({code:S.code,host:S.room.host,bots:roomBots(),status:'playing',at:Date.now(),v:g.v,state:JSON.stringify(g)})}catch(e){toast('Could not start: '+(e&&e.message||e))}});
+$('#bLeave').addEventListener('click',async()=>{try{await S.db.doc('rooms/'+S.code+'/seats/'+safeId(S.me)).delete()}catch(e){}LS.del('cr_last');leave()});
+function leave(){setTimeout(homeRecord,0);clearTimeout(S.botTimer);S.botTimer=null;unsubAll();S.mode=null;S.code=null;S.room=null;S.sel=null;S.act=null;show('home')}
+async function push(){
+ if(S.mode!=='online')return;if(S.writing){S.dirty=true;return}
+ S.writing=true;const g=G();
+ try{await roomRef().set({code:S.code,host:S.room.host,bots:roomBots(),status:g.over?'over':'playing',at:Date.now(),v:g.v,state:JSON.stringify(g)})}
+ catch(e){toast('Sync failed: '+(e&&e.message||e))}
+ S.writing=false;if(S.dirty){S.dirty=false;push()}
+}
+
+/* ---------- experience ---------- */
+const blankRec=()=>({xp:0,games:0,wins:0,lands:0,coins:0,best:0,seen:[]});
+const cleanRec=d=>{const b=blankRec();if(!d||typeof d!=='object')return b;for(const k of ['xp','games','wins','lands','coins','best'])b[k]=Math.max(0,Math.floor(+d[k]||0));b.seen=Array.isArray(d.seen)?d.seen.filter(x=>typeof x==='string').slice(-30):[];return b};
+const localAll=()=>{try{const o=JSON.parse(LS.get('cr_xp')||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}};
+const localRec=name=>cleanRec(localAll()[String(name).trim().toLowerCase()]);
+S.prof={};S.profReq=new Set();
+function profOf(p){if(!p||p.bot)return null;if(S.mode==='online'){if(!(p.uid in S.prof))fetchProf(p.uid);return S.prof[p.uid]||null}return localRec(p.name)}
+function fetchProf(uid,force){if(!S.db||(!force&&S.profReq.has(uid)))return;S.profReq.add(uid);
+ S.db.doc('profiles/'+uid).get().then(d=>{S.prof[uid]=cleanRec(snapData(d));if(G())renderPlayers();if(uid===S.me)homeRecord()}).catch(()=>{S.prof[uid]=blankRec()})}
+const lvlChip=r=>{if(!r)return'';const l=E.levelOf(r.xp);return `<span class="lvl" title="${l.title} · ${r.xp} XP · ${r.wins} win${r.wins===1?'':'s'}">Lv ${l.L}</span>`};
+function recHTML(r,label){const l=E.levelOf(r.xp);
+ return `<div class="top"><b>Lv ${l.L} ${l.title}</b><span class="mut small">${esc(label)} · ${r.xp} XP</span></div>
+ <div class="xpbar" role="progressbar" aria-valuemin="0" aria-valuemax="${l.need}" aria-valuenow="${l.into}" aria-label="Progress to level ${l.L+1}"><i style="width:${Math.round(100*l.into/l.need)}%"></i></div>
+ <div class="small mut">${l.need-l.into} XP to level ${l.L+1} · ${r.games} game${r.games===1?'':'s'} · ${r.wins} win${r.wins===1?'':'s'} · ${r.lands} lands conquered · ${r.coins} coins collected</div>`}
+function homeRecord(){const el=$('#rec');if(!el)return;
+ let r,label;if(S.db&&S.acct){if(!(S.me in S.prof)){fetchProf(S.me);el.innerHTML='<span class="small mut">Loading your record…</span>';return}r=S.prof[S.me];label=S.http?'your profile':'your account'}
+ else{r=localRec(myName());label='on this device'}
+ const top=Object.entries(localAll()).map(([k,v])=>[typeof v.name==='string'&&v.name?v.name:k,cleanRec(v)]).filter(x=>x[1].games).sort((a,b)=>b[1].xp-a[1].xp).slice(0,5);
+ el.innerHTML=(r.games?recHTML(r,label):`<div class="small"><b>Earn XP every game:</b> +${E.XP.win} for a win, +${E.XP.land} per land conquered, +${E.XP.coin} per coin collected.</div>`)+
+  (top.length?`<div class="small mut" style="margin-top:4px">Local games on this device: ${top.map(([k,v])=>`${esc(k)} Lv ${E.levelOf(v.xp).L}`).join(' · ')}</div>`:'');}
+$('#nm').addEventListener('input',()=>{if(!(S.db&&S.acct))homeRecord()});
+function addGame(r,x,coins,gid){r.xp+=x.total;r.games++;if(x.won)r.wins++;r.lands+=x.lands;r.coins+=x.coins;r.best=Math.max(r.best,coins);r.seen=r.seen.concat(gid).slice(-30);return r}
+const gameId=()=>(S.mode==='online'?S.code:'L')+':'+G().seed;
+async function awardXP(){
+ const g=G();if(!g||!g.over)return;const gid=gameId();if(S.awarded===gid)return;S.awarded=gid;
+ if(S.mode==='local'){const all=localAll();
+  g.players.forEach((p,i)=>{if(p.bot)return;const k=p.name.trim().toLowerCase(),r=cleanRec(all[k]);if(r.seen.includes(gid))return;all[k]=Object.assign(addGame(r,E.xpFor(i),p.coins,gid),{name:p.name.trim()})});
+  LS.set('cr_xp',JSON.stringify(all));renderTurn();renderPlayers();return}
+ const i=g.players.findIndex(p=>p.uid===S.me&&!p.bot);if(i<0||!S.db||!S.acct)return;
+ try{const ref=S.db.doc('profiles/'+S.me),r=cleanRec(snapData(await ref.get()));
+  if(!r.seen.includes(gid)){addGame(r,E.xpFor(i),g.players[i].coins,gid);await ref.set(r)}
+  S.prof[S.me]=r;renderTurn();renderPlayers();
+  g.players.forEach(p=>{if(!p.bot&&p.uid!==S.me)setTimeout(()=>fetchProf(p.uid,true),2500)});
+ }catch(e){S.awarded=null;toast('Could not save your XP: '+(e&&e.message||e))}
+}
+function xpTable(g){
+ const rows=g.players.map((p,i)=>({p,i,x:E.xpFor(i)})).sort((a,b)=>b.p.coins-a.p.coins);
+ return `<table class="xpt"><thead><tr><th>Ruler</th><th>Coins</th><th>XP</th></tr></thead><tbody>${rows.map(({p,x})=>{
+  const r=profOf(p),after=r&&r.seen.includes(gameId())?r:null,up=after&&E.levelOf(after.xp).L>E.levelOf(after.xp-x.total).L;
+  return `<tr><td><span class="dot" style="background:${p.color};display:inline-block;vertical-align:-1px"></span> <b>${esc(p.name)}</b>${x.won?' (winner)':''}${p.bot?`<span class="bottag">${LV[p.bot]}</span>`:''}
+  <br><span class="small mut">${x.won?`win +${x.win} · `:''}${x.lands} lands +${x.landXP} · ${x.coins} collected +${x.coinXP}</span>${after?`<br><span class="small ${up?'lvup':'mut'}">${up?'Level up! ':''}Now Lv ${E.levelOf(after.xp).L} ${E.levelOf(after.xp).title}</span>`:''}</td>
+  <td>${p.coins}</td><td><b>${p.bot?'—':'+'+x.total}</b></td></tr>`}).join('')}</tbody></table>
+ <div class="small mut">XP: +${E.XP.win} for a win (shared on a tie), +${E.XP.land} per land conquered, +${E.XP.coin} per coin collected. Bots don't earn XP.</div>`}
+
+/* ---------- actions ---------- */
+const me=()=>{const g=G();if(S.mode!=='local')return g.players.findIndex(p=>p.uid===S.me);const h=g.players.map((p,i)=>p.bot?-1:i).filter(i=>i>=0);return h.length===1?h[0]:g.cur};
+function canAct(){const g=G();if(!g||g.over)return false;const p=g.players[g.cur];if(!p||p.bot)return false;if(S.mode==='local')return true;return p.uid===S.me}
+function drivesBot(){const g=G();if(!g||g.over||!S.mode)return false;const p=g.players[g.cur];if(!p||!p.bot)return false;return S.mode==='local'||(S.room&&S.room.host===S.me)}
+function driveBots(){
+ if(S.botTimer||!drivesBot()||$('#game').classList.contains('hide'))return;
+ S.botTimer=setTimeout(()=>{S.botTimer=null;if(!drivesBot())return;
+  const cur0=G().cur;const ok=E.botStep();
+  if(!ok){toast('A bot got stuck — skipping its turn');return}
+  S.undo=[];if(G().cur!==cur0){S.sel=null;S.act=null}
+  G().v++;render();push()},+$('#hSpeed').value||450)}
+const RANDOM=new Set(['finalConquest','berserk']);
+function act(name,...a){
+ if(!canAct())return;const before=JSON.stringify(G()),cur0=G().cur,turn0=G().turn;
+ const res=E[name](...a);
+ if(res===true){
+  if(RANDOM.has(name))S.undo=[];else S.undo.push(before);
+  if(G().cur!==cur0||G().turn!==turn0||G().over){S.undo=[];S.sel=null;S.act=null}
+  G().v++;render();push();
+ }else if(res&&res!=='NEED')toast(res);
+ return res;
+}
+function undo(){if(!S.undo.length||!canAct())return;const v=G().v;const g=JSON.parse(S.undo.pop());g.v=v+1;E.load(g);S.sel=null;S.act=null;render();push()}
+
+/* ---------- game screen ---------- */
+function enterGame(){show('game');S.sel=null;S.act=null;const M=E.M(),k=G().seed+':'+G().np;
+ if(S.mapKey!==k){$('#map').innerHTML=staticMap(M);S.mapKey=k}
+ $('#hRoom').textContent=S.mode==='online'?'Room '+S.code:(G().players.filter(p=>!p.bot).length>1?'Pass-and-play':'Local game');render()}
+$('#bExit').addEventListener('click',()=>{if(S.mode==='online')toast('You can rejoin with code '+S.code);leave()});
+
+function chip(x,y,col,ic,n,ring,dec){
+ const f=fg(col);
+ return `<g filter="url(#gsh)"><circle cx="${x}" cy="${y}" r="19" fill="${dec?'#8b8577':col}" stroke="${ring}" stroke-width="4" ${dec?'stroke-dasharray="5 3"':''}/>${svgIcon(ic,x,y,22,dec?'#f3efe6':f,2.3)}`+
+ (n>1?`<g><circle cx="${x+15}" cy="${y+14}" r="10" fill="#fff" stroke="#2b2216" stroke-width="1.5"/><text x="${x+15}" y="${y+18.5}" text-anchor="middle" font-size="13" font-weight="800" fill="#2b2216" font-family="Nunito Sans,sans-serif">${n}</text></g>`:'')+`</g>`;
+}
+function marker(x,y,ic,bg,col){return `<g filter="url(#gsh)"><circle cx="${x}" cy="${y}" r="11" fill="${bg}" stroke="#2b2216" stroke-width="1.3"/>${svgIcon(ic,x,y,14,col,2.4)}</g>`}
+function renderMap(){
+ const g=G(),M=E.M();let s='';
+ const tg=canAct()?E.targets(S.act):{};
+ const fid=E.force(),hand=fid&&g.combos[fid]?g.combos[fid].hand:0;
+ const conquering=canAct()&&(g.phase==='conquer'||g.phase==='ghoul')&&!g.tc.final;
+ for(const r in tg){const aff=S.act||tg[r]<=hand;s+=`<path d="${M.paths[r]}" fill="${aff?'#fff3c4':'#ffd0c8'}" fill-opacity=".28" stroke="${aff?'#f2b632':'#e5484d'}" stroke-width="3" class="pulse"/>`}
+ if(S.sel!=null)s+=`<path d="${M.paths[S.sel]}" fill="none" stroke="#fff" stroke-width="5"/><path d="${M.paths[S.sel]}" fill="none" stroke="#2b2216" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+ g.regions.forEach((R,r)=>{const[x,y]=M.c[r];
+  if(R.o){const c=g.combos[R.o];s+=chip(x,y,E.RACE[c.r].col,c.r,R.t,g.players[c.o].color,c.dec)}
+  else if(R.lt)s+=chip(x,y,'#6b5332','tribe',1,'#3b2a14',false);
+  const mk=[];if(R.lair)mk.push(['lair','#5b6b4a','#fff']);if(R.fort)mk.push(['fortified','#d9cbb0','#3b2a14']);if(R.enc)mk.push(['bivouacking','#f0e2c0','#6b3a12']);
+  if(R.hero)mk.push(['heroic','#ffd76a','#5a3d00']);if(R.dragon)mk.push(['dragonmaster','#c0392b','#fff']);if(R.hole)mk.push(['hole','#5b4a2e','#f0e2c0']);
+  mk.forEach((m,i)=>{const mx=x-28-i*0,my=y-14+i*22;s+=marker(mx,my,m[0],m[1],m[2]);if(m[0]==='bivouacking'&&R.enc>1)s+=`<text x="${mx-12}" y="${my+4}" text-anchor="end" font-size="13" font-weight="800" fill="#fff" stroke="#2b2216" stroke-width="3" paint-order="stroke">${R.enc}</text>`});
+  if(conquering&&!S.act&&tg[r]!=null){const aff=tg[r]<=hand;s+=`<g><circle cx="${x+20}" cy="${y-20}" r="12" fill="${aff?'#f2b632':'#e5484d'}" stroke="#2b2216" stroke-width="1.5"/><text x="${x+20}" y="${y-15.5}" text-anchor="middle" font-size="13" font-weight="800" fill="${aff?'#3b2a00':'#fff'}">${tg[r]}</text></g>`}
+ });
+ $('#dyn').innerHTML=s;
+}
+function regionInfo(r){
+ const g=G(),M=E.M(),R=g.regions[r];let h=`<b>${esc(M.names[r])}</b><br>${E.TERR[M.terr[r]]}${M.sym[r]?' · '+E.SYM[M.sym[r]]:''}${M.edge[r]?' · edge':''}`;
+ if(R.o){const c=g.combos[R.o];h+=`<br>${esc(g.players[c.o].name)}: ${E.RACE[c.r].name}${c.dec?' (in decline)':''} × ${R.t}`}
+ else if(R.lt)h+='<br>Lost Tribe × 1';else h+='<br>Empty';
+ const ex=[];if(R.lair)ex.push('Troll lair');if(R.fort)ex.push('Fortress');if(R.enc)ex.push(R.enc+' encampment'+(R.enc>1?'s':''));if(R.hero)ex.push('Hero');if(R.dragon)ex.push('Dragon');if(R.hole)ex.push('Halfling hole');
+ if(ex.length)h+='<br>'+ex.join(' · ');
+ if(canAct()&&(g.phase==='conquer'||g.phase==='ghoul')&&!g.tc.final){const id=E.force(),k=E.costOf(id,r);
+  if(S.act==='dragon'){const o=E.dragonOk(r);h+=`<br><i>${o===true?'Dragon attack: 1 token':esc(o)}</i>`}
+  else if(S.act==='sorcery'){const o=E.sorcOk(r);h+=`<br><i>${o===true?'Can be bewitched':esc(o)}</i>`}
+  else h+=k.ok?`<br><i>Conquer for ${E.needFor(r)} token${E.needFor(r)>1?'s':''}${k.mods.length?' ('+k.mods.join(', ')+')':''}</i>`:`<br><i>${esc(k.why)}</i>`}
+ return h;
+}
+const mapEl=$('#map'),tip=$('#tip');
+mapEl.addEventListener('mousemove',e=>{const p=e.target.closest&&e.target.closest('[data-r]');if(!p||!G()){tip.classList.add('hide');return}
+ tip.innerHTML=regionInfo(+p.dataset.r);tip.classList.remove('hide');const w=tip.offsetWidth,h=tip.offsetHeight;
+ tip.style.left=Math.min(innerWidth-w-8,e.clientX+16)+'px';tip.style.top=Math.min(innerHeight-h-8,e.clientY+16)+'px'});
+mapEl.addEventListener('mouseleave',()=>tip.classList.add('hide'));
+mapEl.addEventListener('click',e=>{const p=e.target.closest&&e.target.closest('[data-r]');if(p)onRegion(+p.dataset.r)});
+function onRegion(r){
+ const g=G();if(!g)return;
+ if(!canAct()){S.sel=S.sel===r?null:r;render();return}
+ const R=g.regions[r],fid=E.force();
+ if(g.phase==='conquer'||g.phase==='ghoul'){
+  if(S.act==='dragon'){if(act('dragon',r)===true)S.act=null;render();return}
+  if(S.act==='sorcery'){if(act('sorcery',r)===true)S.act=null;render();return}
+  if(g.tc.final)return;
+  const res=act('conquer',r);
+  if(res==='NEED'){S.sel=r;render()}else if(res===true){S.sel=null;render()}else{S.sel=null;render()}
+  return}
+ if(g.phase==='start'||g.phase==='redeploy'||g.phase==='gredeploy'){S.sel=(R.o===fid&&S.sel!==r)?r:null;render();return}
+ S.sel=S.sel===r?null:r;render();
+}
+function comboLine(c,g){return `<span class="mini${c.dec?' dec':''}" title="${esc(E.cname(c))}${c.dec?' (in decline)':''}">${raceBadge(c.r)}${c.dec?'':powBadge(c.p)}${esc(E.RACE[c.r].name)}</span>`}
+function renderPlayers(){
+ const g=G(),M=E.M(),mi=me(),reveal=(S.mode==='local'&&g.players.filter(p=>!p.bot).length!==1)||g.over;
+ $('#players').innerHTML=g.players.map((p,i)=>{const mine=Object.values(g.combos).filter(c=>c.o===i);const regs=mine.reduce((s,c)=>s+E.regsOf(c.id).length,0);
+  const combos=[p.act&&g.combos[p.act],...p.dec.map(d=>g.combos[d])].filter(Boolean);
+  return `<div class="pl ${i===g.cur&&!g.over?'cur':''}"><span class="dot" style="background:${p.color}"></span><span class="nm">${esc(p.name)}${lvlChip(profOf(p))}${p.bot?`<span class="bottag">${LV[p.bot]}</span>`:''}${i===mi&&S.mode==='online'&&!p.bot?' <span class="mut">(you)</span>':''}</span>
+  <span class="co">${coinIc}${reveal||i===mi?p.coins:'?'}</span><div class="rc">${combos.map(c=>comboLine(c,g)).join('')||'<span class="small mut">no race yet</span>'}<span class="small mut">${regs} region${regs===1?'':'s'}</span></div></div>`}).join('');
+}
+function renderMarket(){
+ const g=G(),p=g.players[g.cur],can=canAct()&&g.phase==='pick';
+ $('#market').innerHTML=g.market.map((m,i)=>{const R=E.RACE[m.r],Pw=E.POW[m.p];
+  return `<div class="combo" data-i="${i}"><div class="who">${raceBadge(m.r)}${powBadge(m.p)}</div>
+  <div class="t" role="button" tabindex="0" data-open="${i}"><b>${Pw.name} ${R.name}</b><small>${R.n+Pw.n} tokens · ${i?`costs ${i}`:'free'}${m.c?` · ${m.c} on it`:''}</small></div>
+  ${can?`<button class="sm ${i===0?'pri':''}" data-take="${i}" ${p.coins<i?'disabled':''}>Take</button>`:'<span></span>'}
+  <div class="desc"><b>${R.name}:</b> ${R.d}<br><b>${Pw.name}:</b> ${Pw.d}</div></div>`}).join('');
+}
+$('#market').addEventListener('click',e=>{const t=e.target.closest('[data-take]');if(t){act('pick',+t.dataset.take);return}
+ const o=e.target.closest('[data-open]');if(o)o.parentElement.classList.toggle('open')});
+$('#market').addEventListener('keydown',e=>{const o=e.target.closest('[data-open]');if(o&&(e.key==='Enter'||e.key===' ')){e.preventDefault();o.parentElement.classList.toggle('open')}});
+function renderLog(){const g=G();$('#log').innerHTML=g.log.slice().reverse().map(l=>`<div>${esc(l)}</div>`).join('')}
+function renderHeader(){const g=G();$('#hTurn').textContent=`${Math.min(g.turn,g.maxT)} / ${g.maxT}`;
+ $('#hTrack').innerHTML=Array.from({length:g.maxT},(_,i)=>`<i class="${i+1<g.turn?'done':i+1===g.turn?'now':''}"></i>`).join('')}
+function comboCard(c){const R=E.RACE[c.r],Pw=E.POW[c.p];
+ return `<div class="ctl" style="background:var(--panel2)"><div class="row" style="flex-wrap:nowrap;gap:8px">${raceBadge(c.r)}${c.dec?'':powBadge(c.p)}<b style="flex:1">${c.dec?R.name+' (in decline)':Pw.name+' '+R.name}</b></div>
+ <div class="small mut">${R.d}${c.dec?'':'<br>'+Pw.d}</div></div>`}
+function renderTurn(){
+ const g=G(),p=g.players[g.cur],el=$('#turn');
+ if(g.over){const best=Math.max(...g.players.map(x=>x.coins));const rank=g.players.map((x,i)=>({...x,i})).sort((a,b)=>b.coins-a.coins);
+  const meI=me(),mr=S.mode==='online'&&meI>=0?profOf(g.players[meI]):null;
+  el.classList.add('one');el.innerHTML=`<h3>The age has ended</h3><p style="margin:0 0 4px"><b>${rank.filter(x=>x.coins===best).map(x=>esc(x.name)).join(' & ')}</b> win${rank.filter(x=>x.coins===best).length>1?'':'s'} with ${best} coins.</p>${xpTable(g)}
+  ${mr&&mr.seen.includes(gameId())?`<div class="rec" style="margin-top:8px">${recHTML(mr,S.http?'your profile':'your account')}</div>`:''}
+  <div class="acts"><button class="pri" id="tNew">New game</button></div>`;
+  $('#tNew').onclick=()=>leave();return}
+ const mine=canAct(),fid=E.force(),fc=fid&&g.combos[fid];
+ let h=`<div class="row" style="flex-wrap:nowrap;align-items:center"><span class="dot" style="background:${p.color};width:18px;height:18px"></span><h3 style="margin:0;flex:1">${esc(p.name)}${S.mode==='online'&&mine?' (you)':''}</h3>${g.last&&g.last.who===g.cur?`<span class="die" title="Last die roll">${g.last.roll}</span>`:''}</div>`;
+ if(!mine){h+=p.bot?`<p class="mut">${esc(p.name)} (${LV[p.bot].toLowerCase()}) is ${['pick'].includes(g.phase)?'choosing a race':g.phase==='redeploy'||g.phase==='gredeploy'?'redeploying':'on the march'}… <span class="pulse">●</span></p>${fc?comboCard(fc):''}`:`<p class="mut">Waiting for ${esc(p.name)} to play… <span class="pulse">●</span></p>`;if(S.sel!=null)h+=`<div class="ctl small">${regionInfo(S.sel)}</div>`;el.classList.add('one');el.innerHTML=h;return}
+ const handLine=fc?`<div class="hand"><span class="big">${fc.hand}</span><span class="mut">token${fc.hand===1?'':'s'} in hand</span></div>`:'';
+ const B=(id,label,cls='',dis=false)=>`<button id="${id}" class="${cls}" ${dis?'disabled':''}>${label}</button>`;
+ let acts='',extra='';
+ switch(g.phase){
+  case 'pick':h+=`<p>Choose a race and special power from <b>Races for hire</b>. You have <b>${p.coins}</b> coins.</p>`;break;
+  case 'ghoul':h+=`<p>Your Ghouls in decline attack first. Click a highlighted region to take it.</p>`+handLine+comboCard(fc);acts+=B('aFin','Done with Ghouls');break;
+  case 'start':h+=`<p>Ready your troops: all but one token per region return to your hand. Click one of your regions first if you want to abandon it.</p>`+comboCard(fc);
+   if(S.sel!=null&&g.regions[S.sel].o===fid)extra+=`<div class="ctl"><span class="lbl">${esc(E.M().names[S.sel])} · ${g.regions[S.sel].t} token(s)</span><button id="aAb" class="danger sm">Abandon region</button></div>`;
+   acts+=B('aGo','Ready troops &amp; conquer','pri')+B('aDec','Go into decline','danger');break;
+  case 'conquer':{h+=`<p>${g.tc.final?'Conquests are over.':'Click a highlighted region. Gold = affordable, red = needs luck.'}</p>`+handLine;
+   if(g.tc.bz!=null)h+=`<div class="ctl"><span class="die">${g.tc.bz}</span> Berserk roll ready — it lowers your next conquest.</div>`;
+   if(S.sel!=null&&!S.act&&!g.tc.final){const need=E.needFor(S.sel);if(need!=null&&need>fc.hand&&fc.hand>0&&fc.p!=='berserk')
+    extra+=`<div class="ctl"><span class="lbl">${esc(E.M().names[S.sel])} needs ${need}; you have ${fc.hand}.</span><span class="small mut">Roll the reinforcement die (0,0,0,1,2,3) for one final attempt. This ends your conquests.</span><button id="aFinal" class="pri sm">Roll for final conquest</button></div>`}
+   if(!fc.dec&&fc.p==='berserk')acts+=B('aBz','Roll Berserk die','',g.tc.bz!=null||g.tc.final);
+   if(!fc.dec&&fc.p==='dragonmaster')acts+=B('aDr',S.act==='dragon'?'Cancel dragon':'Dragon attack',S.act==='dragon'?'pri':'',g.tc.dragon||g.tc.final);
+   if(!fc.dec&&fc.r==='sorcerers')acts+=B('aSo',S.act==='sorcery'?'Cancel sorcery':'Cast sorcery',S.act==='sorcery'?'pri':'',g.tc.final);
+   if(g.tc.conq.length===0&&!g.tc.final&&g.tc.amaz===0&&false)acts+='';
+   acts+=B('aFin','Finish conquering','pri');extra+=comboCard(fc);break}
+  case 'redeploy':case 'gredeploy':{
+   h+=`<p>Redeploy: click your regions and move tokens. Every region keeps at least one.</p>`+handLine;
+   if(S.sel!=null&&g.regions[S.sel].o===fid){const R=g.regions[S.sel];
+    extra+=`<div class="ctl"><span class="lbl">${esc(E.M().names[S.sel])} · ${R.t} token(s)</span><button class="sm" id="rM">− token</button><button class="sm" id="rP" ${fc.hand?'':'disabled'}>+ token</button>`;
+    if(g.phase==='redeploy'&&fc.p==='bivouacking')extra+=`<button class="sm" id="rEm">− camp</button><button class="sm" id="rEp">+ camp (${5-E.regsOf(fid).reduce((s,i)=>s+g.regions[i].enc,0)} left)</button>`;
+    if(g.phase==='redeploy'&&fc.p==='fortified'&&!g.tc.fort&&!R.fort)extra+=`<button class="sm" id="rF">Build fortress</button>`;
+    if(g.phase==='redeploy'&&fc.p==='heroic')extra+=`<button class="sm" id="rH">${R.hero?'Remove hero':'Place hero'}</button>`;
+    extra+=`</div>`}
+   if(g.phase==='redeploy'&&fc&&fc.p==='diplomat'){const opts=g.players.map((q,i)=>i!==g.cur&&q.act&&!g.tc.att[i]?`<option value="${i}" ${g.tc.dip===i?'selected':''}>${esc(q.name)}</option>`:'').join('');
+    extra+=`<div class="ctl"><span class="lbl">Diplomat: make peace with…</span><select id="rDip"><option value="">Nobody</option>${opts}</select></div>`}
+   if(fc&&fc.hand)acts+=B('rSp','Spread hand evenly');
+   if(g.phase==='redeploy'){if(fc&&fc.p==='stout')acts+=B('aDec','Decline now (Stout)','danger');acts+=B('aEnd','End turn &amp; score','pri')}
+   else acts+=B('aGh','Done with Ghouls','pri');
+   if(g.phase==='redeploy'){const sc=E.score(false);extra+=`<div class="small mut" style="margin-top:8px">This turn scores <b>${sc.total}</b>: ${sc.base} region${sc.base===1?'':'s'}${sc.parts.map(x=>` + ${x[1]} ${x[0]}`).join('')}.</div>`}
+   if(fc)extra+=comboCard(fc);break}
+ }
+ if(S.undo.length)acts+=B('aUndo','Undo','sm');
+ el.classList.remove('one');el.innerHTML=`<div class="tl">${h}</div><div class="tr"><div class="acts">${acts}</div>${extra}</div>`;
+ const on=(id,f)=>{const b=document.getElementById(id);if(b)b.onclick=f};
+ on('aGo',()=>{S.sel=null;act('startConquest')});on('aDec',()=>{S.sel=null;act('decline')});on('aAb',()=>{act('abandon',S.sel);S.sel=null;render()});
+ on('aFin',()=>{S.sel=null;S.act=null;act(g.phase==='ghoul'?'endGhouls':'finishConquest')});
+ on('aFinal',()=>{const r=S.sel;S.sel=null;act('finalConquest',r)});on('aBz',()=>act('berserk'));
+ on('aDr',()=>{S.act=S.act==='dragon'?null:'dragon';S.sel=null;render()});on('aSo',()=>{S.act=S.act==='sorcery'?null:'sorcery';S.sel=null;render()});
+ on('rM',()=>act('adjust',S.sel,-1));on('rP',()=>act('adjust',S.sel,1));on('rEm',()=>act('encamp',S.sel,-1));on('rEp',()=>act('encamp',S.sel,1));
+ on('rF',()=>act('fortify',S.sel));on('rH',()=>act('hero',S.sel));on('rSp',()=>act('spread'));
+ on('aEnd',()=>act('endTurn'));on('aGh',()=>act('endGhouls'));on('aUndo',undo);
+ const d=document.getElementById('rDip');if(d)d.onchange=()=>act('diplomat',d.value);
+}
+function render(){if(!G())return;if(G().over)awardXP();renderHeader();renderMap();renderTurn();renderPlayers();renderMarket();renderLog();
+ const k=G().cur+':'+G().turn,cp=G().players[G().cur];
+ if(S.mode==='local'&&k!==S.lastTurnKey&&S.lastTurnKey&&!G().over&&!cp.bot)toast(`${cp.name}, your turn`);S.lastTurnKey=k;driveBots()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#modal').classList.contains('hide'))$('#modal').classList.add('hide');else if(S.act||S.sel!=null){S.act=null;S.sel=null;render()}}
+ if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!$('#game').classList.contains('hide')){e.preventDefault();undo()}});
+
+/* ---------- reference ---------- */
+function refHTML(tab){
+ if(tab==='races')return `<div class="ref">${E.RACES.map(r=>`<div>${raceBadge(r.id)}<div><b>${r.name}</b> <span class="mut">${r.n} tokens</span><br>${r.d}</div></div>`).join('')}</div>`;
+ if(tab==='powers')return `<div class="ref">${E.POWERS.map(p=>`<div>${powBadge(p.id)}<div><b>${p.name}</b> <span class="mut">+${p.n} tokens</span><br>${p.d}</div></div>`).join('')}</div>`;
+ if(tab==='xp'){const lv=[];let t=0;for(let L=1;L<=9;L++){lv.push(`<tr><td>Lv ${L}</td><td>${E.levelOf(t).title}</td><td>${t} XP</td></tr>`);t+=200+100*(L-1)}
+  return `<p>Every finished game earns experience that carries over to the next: <b>+${E.XP.win}</b> for winning (shared on a tie), <b>+${E.XP.land}</b> for each land you conquer (sorcery counts) and <b>+${E.XP.coin}</b> for each coin you collect from scoring and from coins left on a race you hire. Bots don't earn XP.</p>
+  <p>Online, XP is saved to ${S.http?'your player profile in this browser':'your claude.ai account'} and other players can see your level; only you can change it. In local games it is saved on this device under each player's name.</p>
+  <table class="xpt" style="max-width:360px"><thead><tr><th>Level</th><th>Title</th><th>Total XP</th></tr></thead><tbody>${lv.join('')}</tbody></table>`}
+ if(tab==='map'){const t=Object.entries(E.TERR).map(([k,v])=>`<div><span class="badge" style="background:${TCOL[k]};color:#2b2216">${icon(k==='lake'?'sea':k)}</span><div><b>${v}</b><br>${k==='mount'?'+1 defense.':k==='sea'||k==='lake'?'Cannot be conquered (except Seafaring).':'Plain land.'}</div></div>`).join('');
+  const sy=[['magic','Magic Source','Worth +1 coin to Wizards.'],['mine','Mine','Worth +1 coin to Dwarves.'],['cavern','Cavern','Underworld races travel between Caverns.'],['tribe','Lost Tribe','A neutral token: +1 defense, removed when conquered.'],['lair','Troll lair','+1 defense.'],['fortified','Fortress','+1 defense.'],['bivouacking','Encampment','+1 defense each.'],['heroic','Hero','Region immune.'],['dragonmaster','Dragon','Region immune.'],['hole','Halfling hole','Region immune.']];
+  return `<div class="ref">${t}${sy.map(s=>`<div><span class="pbadge" style="background:#fbf6e9;color:#4a3a22">${icon(s[0])}</span><div><b>${s[1]}</b><br>${s[2]}</div></div>`).join('')}</div>`}
+ return `<ol class="rules">
+<li><b>Goal.</b> Hold the most coins after the last turn (10 turns for 2–3 players, 9 for 4, 8 for 5–6). Everyone starts with 5 coins.</li>
+<li><b>Pick a people.</b> With no active race, take a race-and-power pair from the six for hire. Each pair you skip costs 1 coin, placed on it; you pocket any coins sitting on the pair you take. Your tokens = race number + power number.</li>
+<li><b>Conquer.</b> Your first region must touch the map edge (or border a sea that does). After that, take regions next to ones you hold. A conquest costs <b>2 tokens + 1 per defending token</b>, plus 1 each for a mountain, lost tribe, encampment, fortress or troll lair (never less than 1). Seas and lakes are off-limits unless Seafaring.</li>
+<li><b>Losses.</b> A conquered active race loses one token (Elves none) and the rest return to it; they are redeployed automatically and evenly among its remaining regions. Tokens of a race in decline and lost tribes are simply removed.</li>
+<li><b>Final conquest.</b> When you are short of tokens for a region, you may roll the reinforcement die (0,0,0,1,2,3) once to try anyway. Win or lose, conquests end.</li>
+<li><b>Later turns.</b> Gather all but one token from each region, optionally abandoning regions first, and conquer again.</li>
+<li><b>Redeploy.</b> At the end of your conquests, move tokens among your regions; each keeps at least one. Place encampments, fortresses or heroes if your power has them.</li>
+<li><b>Decline.</b> Instead of conquering, put your race into decline: one token stays per region and the power is lost. Your previous race in decline leaves the board. Next turn you choose a new race. You still score that turn.</li>
+<li><b>Score.</b> At the end of every turn: 1 coin per region held by any of your races, plus race and power bonuses. In online games you see only your own coins until the end.</li>
+<li><b>Undo.</b> Your moves in the current turn can be undone until a die is rolled.</li></ol>`;
+}
+function openRef(tab='rules'){$('#modalIn').innerHTML=`<div class="row" style="flex-wrap:nowrap"><h2 style="flex:1;font-size:30px">How to play</h2><button class="sm" id="mClose" style="flex:0 0 auto">Close</button></div>
+ <div class="tabs">${[['rules','Rules'],['races','14 races'],['powers','20 powers'],['map','Map legend'],['xp','XP & levels']].map(([k,v])=>`<button class="sm ${k===tab?'on':''}" data-tab="${k}">${v}</button>`).join('')}</div>${refHTML(tab)}`;
+ $('#modal').classList.remove('hide');$('#mClose').onclick=()=>$('#modal').classList.add('hide');
+ for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>openRef(b.dataset.tab)}
+$('#bRules').addEventListener('click',()=>openRef());$('#bRules0').addEventListener('click',()=>openRef());
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').classList.add('hide')});
+}
+</script>
+</body></html>
