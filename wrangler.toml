@@ -1,1 +1,7 @@
 previews = { }
+name = "smallworld_claudeslop"
+compatibility_date = "2026-11-29"
+main = "src/index.ts"
+
+[assets]
+directory = "./dist"
