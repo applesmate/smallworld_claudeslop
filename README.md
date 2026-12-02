@@ -4,41 +4,66 @@ A conquest board game for 2–6 players: pick a race and a special power, conque
 
 The map, artwork and rules text are original to this project.
 
-## What's in here
+Built with React 19 and Vite. The game rules are plain JavaScript modules with no React in them, so they can be tested and reused on their own.
 
-| Path | What it is |
-|---|---|
-| `public/index.html` | The whole game (one self-contained page) |
-| `functions/api/[[path]].js` | Cloudflare Pages Function: room codes, seats and XP profiles |
-| `schema.sql` | Database tables (for reference — the Function creates them automatically) |
+## Project layout
 
-## Deploy on Cloudflare Pages (from GitHub, no command line)
+Each part of the game has its own folder. Rules live in `.js` files; anything that draws on screen lives in that folder's `components/`.
 
-1. **Create the database.** In the Cloudflare dashboard open **Storage & Databases → D1 SQL Database → Create**, name it `crowded-realms`, and create it. Leave it empty; the game sets up its own tables.
-2. **Connect this repository.** Open **Workers & Pages → Create → Pages → Import an existing Git repository**, authorise GitHub if asked, and pick `applesmate/smallworld_claudeslop`.
-3. **Build settings.** Framework preset: **None**. Build command: leave **empty**. Build output directory: **`public`**. Then **Save and Deploy**.
-4. **Link the database.** In the new project open **Settings → Bindings → Add → D1 database**. Variable name: **`DB`** (capitals). Database: **crowded-realms**. Save.
-5. **Redeploy** so the binding takes effect: **Deployments**, then on the latest deployment choose **Retry deployment** (or push any commit).
-6. Open `https://<your-project>.pages.dev`. The home screen should say **"Room service ready."**
+```
+src/
+├── app/            App shell: screens, game state with undo (useGame), saved preferences
+├── core/           Game state, turn order, region fields, constants, seeded randomness
+├── land/           Map generation: regions, terrain, symbols, spline borders, names
+│   └── components/   MapView, TerrainLayer, TokenLayer, tooltips, legend
+├── races/          One file per race (14) with its data, icon and ability hooks
+├── powers/         One file per special power (20), same shape as races
+├── turn/           actions.js: conquest, redeployment, decline and ending a turn
+│   └── components/   TurnPanel and the controls for each phase
+├── coins/          The market of races for hire and end-of-turn scoring
+├── bots/           easy.js, medium.js, hard.js strategies, shared evaluation, bot runner
+├── xp/             XP rewards and levels, player records, where records are stored
+├── modes/          Local (pass-and-play / vs bots) and online: who may act on this device
+├── online/         Room codes, seats and saving games; backends for Cloudflare and claude.ai
+├── components/     Shared UI: icons, modal, toasts, rulers list, chronicle, header, rules
+└── styles/
+functions/api/      Cloudflare Pages Function: room, seat and XP profile storage on D1
+tests/              Node tests for the rules, bots and the room API
+```
 
-Every push to `main` redeploys automatically. To use your own domain: project → **Custom domains → Set up a domain**.
+### Adding or changing a race or power
 
-### If online play says it's unavailable
+Each race in `src/races/` and power in `src/powers/` is one object: name, token count, colour, icon, description, and optional hooks the rules call at the right moment, such as `conquestDiscount`, `onRegionTaken`, `onConquestStart`/`onConquestEnd`, `score`, special `actions` and board `markers`. The full list is at the top of `src/races/index.js` and `src/powers/index.js`. Register a new file in that `index.js` and the rules, bots, reference screens and map pick it up.
 
-Open `https://<your-project>.pages.dev/api/health`.
-
-- `{"ok":true}` — the service works; reload the game page.
-- An error about the `DB` binding — repeat steps 4 and 5 (the variable name must be exactly `DB`).
-- A 404 page — the Function wasn't deployed; check that the build output directory is `public` and the repo still has the `functions` folder at the top level.
-
-## Deploy from the command line instead (optional)
-
-With Node.js installed, after doing steps 1 and 4 above for a project named `crowded-realms`:
+## Develop
 
 ```bash
-npx wrangler login
-npx wrangler pages deploy public --project-name crowded-realms
+npm install
+npm run dev      # game at http://localhost:5173 (pass-and-play and bots; online rooms need the API below)
+npm test         # rules, bots and room API tests (Node 22+)
+npm run build    # production build into dist/
 ```
+
+To run with online rooms locally: `npm run build`, then `npx wrangler pages dev dist --d1 DB=crowded-realms`.
+
+## Deploy on Cloudflare Pages
+
+**Already deployed the earlier single-file version?** In the Pages project open **Settings → Build** and change:
+
+- Build command: **`npm run build`**
+- Build output directory: **`dist`**
+
+Keep the D1 binding (`DB`) as it is. Every push to `main` then builds and deploys.
+
+**Setting up from scratch:**
+
+1. **Create the database.** Cloudflare dashboard → **Storage & Databases → D1 SQL Database → Create**, name it `crowded-realms`. The game creates its own tables.
+2. **Connect this repository.** **Workers & Pages → Create → Pages → Import an existing Git repository** and pick this repo.
+3. **Build settings.** Framework preset: **None** (or **Vite**). Build command: **`npm run build`**. Build output directory: **`dist`**. Save and Deploy.
+4. **Link the database.** Project → **Settings → Bindings → Add → D1 database**. Variable name **`DB`**, database **crowded-realms**.
+5. **Redeploy** (Deployments → latest → Retry deployment) so the binding takes effect.
+
+The home screen should say **"Room service ready."** If not, open `/api/health` on your site: `{"ok":true}` means it works; an error about `DB` means repeat steps 4–5.
 
 ## How online play works
 
