@@ -26,12 +26,18 @@ export async function createRoom(db, uid) {
 }
 
 /** Joins a room; returns the room document, or null if there is no such room. */
-export async function joinRoom(db, code, uid, name) {
+export async function joinRoom(db, code, uid, name, skin = 'classic') {
   const room = await db.doc(roomPath(code)).get();
   if (!room) return null;
-  if (room.status === 'lobby') await db.doc(seatPath(code, uid)).set({ uid, name, at: Date.now() });
+  if (room.status === 'lobby') await db.doc(seatPath(code, uid)).set({ uid, name, skin, at: Date.now() });
   return room;
 }
+
+/** Updates your seat (e.g. a new token skin) while waiting in the lobby. */
+export const updateSeat = (db, code, seat) => db.doc(seatPath(code, seat.uid)).set(seat);
+
+/** The host's choice of map and expansions, saved on the room for everyone to see. */
+export const setRoomOptions = (db, room, options) => db.doc(roomPath(room.code)).set({ ...room, options });
 
 export const leaveSeat = (db, code, uid) => db.doc(seatPath(code, uid)).delete();
 
@@ -48,7 +54,7 @@ export const roomBots = (room) => (Array.isArray(room && room.bots) ? room.bots.
 export function lineup(room, seats) {
   const bots = roomBots(room);
   const humans = seats.slice(0, Math.max(1, MAX_PLAYERS - bots.length));
-  return humans.map((s) => ({ uid: s.uid, name: String(s.name || 'Ruler').slice(0, 18), bot: null }))
+  return humans.map((s) => ({ uid: s.uid, name: String(s.name || 'Ruler').slice(0, 18), bot: null, skin: typeof s.skin === 'string' ? s.skin : 'classic' }))
     .concat(bots.slice(0, MAX_PLAYERS - humans.length).map((b) => ({ uid: b.id, name: String(b.name).slice(0, 18), bot: b.level })));
 }
 
@@ -63,7 +69,7 @@ export const removeBot = (db, room, botId) => db.doc(roomPath(room.code)).set({ 
 /** Writes the whole game state; only the player whose turn it is (or the host, for bots) does this. */
 export function saveGame(db, room, g) {
   return db.doc(roomPath(room.code)).set({
-    code: room.code, host: room.host, bots: roomBots(room),
+    code: room.code, host: room.host, bots: roomBots(room), options: room.options || null,
     status: g.over ? 'over' : 'playing', at: Date.now(), v: g.v, state: JSON.stringify(g),
   });
 }

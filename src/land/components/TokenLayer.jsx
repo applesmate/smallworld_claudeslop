@@ -2,13 +2,13 @@
 import { RACE } from '../../races/index.js';
 import { LOST_TRIBE } from '../terrain.js';
 import { allMarkers } from '../../core/abilities.js';
-import { MapIcon, inkOn } from '../../components/Icon.jsx';
+import { MapIcon } from '../../components/Icon.jsx';
+import { SkinChip } from '../../unlocks/components/SkinChip.jsx';
 
-function Chip({ x, y, color, icon, count, ring, declined, shadow }) {
+function Chip({ x, y, color, icon, count, ring, declined, shadow, skin = 'classic', prefix }) {
   return (
     <g filter={shadow}>
-      <circle cx={x} cy={y} r={19} fill={declined ? '#8b8577' : color} stroke={ring} strokeWidth={4} strokeDasharray={declined ? '5 3' : undefined} />
-      <MapIcon path={icon} x={x} y={y} size={22} color={declined ? '#f3efe6' : inkOn(color)} width={2.3} />
+      <SkinChip x={x} y={y} skin={skin} raceColor={color} icon={icon} ring={ring} declined={declined} prefix={prefix} />
       {count > 1 && (
         <g>
           <circle cx={x + 15} cy={y + 14} r={10} fill="#fff" stroke="#2b2216" strokeWidth="1.5" />
@@ -51,8 +51,8 @@ export function TokenLayer({ game, map, prefix, highlights, hand, armed, selecte
         const cost = highlights[r];
         return (
           <g key={r}>
-            {owner && <Chip x={x} y={y} color={RACE[owner.race].color} icon={RACE[owner.race].icon} count={region.tokens} ring={game.players[owner.owner].color} declined={owner.dec} shadow={shadow} />}
-            {!owner && region.lostTribe > 0 && <Chip x={x} y={y} color={LOST_TRIBE.color} icon={LOST_TRIBE.icon} count={1} ring="#3b2a14" shadow={shadow} />}
+            {owner && <Chip x={x} y={y} color={RACE[owner.race].color} icon={RACE[owner.race].icon} count={region.tokens} ring={game.players[owner.owner].color} declined={owner.dec} shadow={shadow} skin={game.players[owner.owner].skin} prefix={prefix} />}
+            {!owner && region.lostTribe > 0 && <Chip x={x} y={y} color={LOST_TRIBE.color} icon={LOST_TRIBE.icon} count={region.lostTribe} ring="#3b2a14" shadow={shadow} prefix={prefix} />}
             {placed.map((m, i) => <Marker key={m.field} x={x - 28} y={y - 14 + i * 22} marker={m} count={region[m.field]} shadow={shadow} />)}
             {showCosts && cost != null && (
               <g>

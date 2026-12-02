@@ -3,6 +3,7 @@ import { RACE } from '../races/index.js';
 import { POWER } from '../powers/index.js';
 import { currentPlayer, regionsOf, addLog } from '../core/queries.js';
 import { getMap } from '../land/mapCache.js';
+import { earnsNothing } from '../core/abilities.js';
 
 export const STARTING_COINS = 5;
 
@@ -15,7 +16,7 @@ export function scoreTurn(g, apply = false) {
   let base = 0;
   const parts = [];
   for (const combo of Object.values(g.combos).filter((c) => c.owner === g.cur)) {
-    const regions = regionsOf(g, combo.id);
+    const regions = regionsOf(g, combo.id).filter((r) => !earnsNothing(g.regions[r]));
     base += regions.length;
     const ctx = { g, combo, map };
     const race = RACE[combo.race], power = POWER[combo.power];

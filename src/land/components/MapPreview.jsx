@@ -1,13 +1,12 @@
-// A decorative map for the home screen.
-import { useMemo } from 'react';
-import { generateMap } from '../generateMap.js';
+// A small, non-interactive map: the home screen's hero image and the map picker in game options.
+import { cachedMap } from '../mapCache.js';
 import { TerrainLayer } from './TerrainLayer.jsx';
 
-export function MapPreview() {
-  const map = useMemo(() => generateMap(4, 20261202), []);
+export function MapPreview({ playerCount = 4, seed = 20261202, style = 'classic', prefix = 'h', plaques = false, className }) {
+  const map = cachedMap(playerCount, seed, style);
   return (
-    <svg viewBox={`0 0 ${map.width} ${map.height}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <TerrainLayer map={map} prefix="h" interactive={false} plaques={false} />
+    <svg className={className} viewBox={`0 0 ${map.width} ${map.height}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <TerrainLayer map={map} prefix={prefix} interactive={false} plaques={plaques} />
     </svg>
   );
 }

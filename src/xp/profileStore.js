@@ -36,10 +36,13 @@ export async function fetchRemoteRecord(db, uid) {
   return cleanRecord(doc);
 }
 
-/** Credits the signed-in player for a finished online game. Returns their updated record. */
-export async function awardRemoteGame(db, uid, g, gameId) {
-  const i = g.players.findIndex((p) => p.uid === uid && !p.bot);
-  if (i < 0) return null;
+/**
+ * Credits a signed-in player for a finished game. Online they are found by id; on a shared
+ * screen pass `seat` (the seat they played). Returns their updated record.
+ */
+export async function awardRemoteGame(db, uid, g, gameId, seat = null) {
+  const i = seat != null ? seat : g.players.findIndex((p) => p.uid === uid && !p.bot);
+  if (i < 0 || !g.players[i] || g.players[i].bot) return null;
   const ref = db.doc('profiles/' + uid);
   const record = cleanRecord(await ref.get());
   if (!record.seen.includes(gameId)) {

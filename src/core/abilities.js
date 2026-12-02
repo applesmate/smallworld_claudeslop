@@ -24,3 +24,7 @@ export function allMarkers() {
 export const markerDefense = (region) => allMarkers().reduce((sum, m) => sum + (m.defense ? (region[m.field] || 0) * m.defense : 0), 0);
 export const immunityOf = (region) => allMarkers().find((m) => m.immune && region[m.field]) || null;
 export const markersClearedOnDecline = () => allMarkers().filter((m) => m.clearOnDecline).map((m) => m.field);
+/** A region whose markers say it earns its owner nothing this turn (e.g. a Witches' hex). */
+export const earnsNothing = (region) => allMarkers().some((m) => m.noIncome && region[m.field]);
+/** Extra defense the holder's own abilities give their regions (e.g. Wraiths). */
+export const holderDefense = (combo) => activeAbilities(combo).reduce((sum, a) => sum + (a.defenseBonus || 0), 0);

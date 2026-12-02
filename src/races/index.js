@@ -7,6 +7,8 @@
 //   conquestDiscount(ctx, region) -> number     — tokens saved on a conquest
 //   score(ctx, regions, { apply }) -> [[label, coins], …]
 //   holdValue(map, region) -> number             — bonus coins per turn for holding a region (used by bots)
+//   onRegionTaken also receives { previous, hadLostTribe }; onDecline(ctx) runs as the race declines.
+//   defenseBonus: extra tokens needed to take this race's regions while active.
 // Flags: tokensLostWhenDefeated, entersAnywhere, scoresInDecline, keepsTokensInDecline,
 // conquersInDecline, rewardsNonEmptyConquest. Special actions go in `actions`; board markers in `markers`.
 import amazons from './amazons.js';
@@ -23,6 +25,19 @@ import sorcerers from './sorcerers.js';
 import tritons from './tritons.js';
 import trolls from './trolls.js';
 import wizards from './wizards.js';
+// Expansion packs (see ../expansions/index.js)
+import centaurs from './centaurs.js';
+import gnomes from './gnomes.js';
+import selkies from './selkies.js';
+import witches from './witches.js';
+import wraiths from './wraiths.js';
+import imps from './imps.js';
+import tribefolk from './tribefolk.js';
 
-export const RACES = [amazons, dwarves, elves, ghouls, giants, halflings, humans, orcs, ratmen, skeletons, sorcerers, tritons, trolls, wizards];
+export const RACES = [
+  amazons, dwarves, elves, ghouls, giants, halflings, humans, orcs, ratmen, skeletons, sorcerers, tritons, trolls, wizards,
+  centaurs, gnomes, selkies, witches, wraiths, imps, tribefolk,
+];
+/** The 14 races of the base game (races without a `pack`). */
+export const BASE_RACES = RACES.filter((r) => !r.pack);
 export const RACE = Object.fromEntries(RACES.map((r) => [r.id, r]));
