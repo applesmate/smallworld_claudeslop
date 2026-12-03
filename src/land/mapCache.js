@@ -2,11 +2,15 @@
 import { generateMap } from './generateMap.js';
 
 const cache = new Map();
+/** The map a game is played on: its own map seed and style if set, otherwise its game seed. */
 export function getMap(g) {
-  const key = `${g.seed}:${g.playerCount}`;
+  return cachedMap(g.playerCount, g.mapSeed ?? g.seed, g.mapStyle || 'classic');
+}
+export function cachedMap(playerCount, seed, style = 'classic') {
+  const key = `${seed}:${playerCount}:${style}`;
   if (!cache.has(key)) {
-    if (cache.size > 8) cache.clear();
-    cache.set(key, generateMap(g.playerCount, g.seed));
+    if (cache.size > 12) cache.clear();
+    cache.set(key, generateMap(playerCount, seed, style));
   }
   return cache.get(key);
 }

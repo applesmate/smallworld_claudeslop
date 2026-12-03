@@ -10,7 +10,7 @@ import { getMap } from '../land/mapCache.js';
 import { rollDie } from '../core/random.js';
 import { clearRegion } from '../core/regions.js';
 import { currentPlayer, regionsOf, forceId, tokensOf, isWater, addLog, gatherTroops } from '../core/queries.js';
-import { activeAbilities, hasAbility, specialActions, markerDefense, immunityOf, markersClearedOnDecline } from '../core/abilities.js';
+import { activeAbilities, hasAbility, specialActions, markerDefense, immunityOf, markersClearedOnDecline, holderDefense } from '../core/abilities.js';
 import { enterMainPhase, nextPlayer } from '../core/turnFlow.js';
 import { hireFromMarket, returnToDecks } from '../coins/market.js';
 import { scoreTurn } from '../coins/scoring.js';
@@ -26,6 +26,7 @@ export function contextFor(g, combo) {
     take: (r, tokens) => takeRegion(g, combo.id, r, tokens),
     regions: () => regionsOf(g, combo.id),
     tokens: () => tokensOf(g, combo.id),
+    maxTokens: () => RACE[combo.race].maxTokens,
     raceName: (c) => RACE[c.race].name,
     roll: rollDie,
     log: (m) => addLog(g, m),
@@ -107,7 +108,7 @@ export function costOf(g, comboId, r) {
   if (immune) return { ok: false, why: immune.blockedBy || 'Immune' };
   if (!canReach(g, comboId, r)) return { ok: false, why: regionsOf(g, comboId).length ? 'Not adjacent to your regions' : 'First conquest must be on the map edge' };
 
-  let cost = 2 + (region.owner ? region.tokens : 0) + region.lostTribe + TERRAINS[map.terrain[r]].defense + markerDefense(region);
+  let cost = 2 + (region.owner ? region.tokens + holderDefense(g.combos[region.owner]) : 0) + region.lostTribe + TERRAINS[map.terrain[r]].defense + markerDefense(region);
   const mods = [];
   const ctx = contextFor(g, combo);
   for (const ability of activeAbilities(combo)) {
@@ -138,6 +139,7 @@ function defeat(g, defenderId, tokens) {
 export function takeRegion(g, comboId, r, tokens) {
   const combo = g.combos[comboId], region = g.regions[r];
   const wasOccupied = !!(region.owner || region.lostTribe);
+  const hadLostTribe = region.lostTribe > 0;
   const previous = region.owner ? g.combos[region.owner] : null;
   if (region.owner) defeat(g, region.owner, region.tokens);
   clearRegion(region);
@@ -145,7 +147,7 @@ export function takeRegion(g, comboId, r, tokens) {
   region.owner = comboId;
   region.tokens = tokens;
   combo.hand -= tokens;
-  runHook(g, combo, 'onRegionTaken', r);
+  runHook(g, combo, 'onRegionTaken', r, { previous, hadLostTribe });
   g.turnState.conquered.push(r);
   if (wasOccupied) g.turnState.nonEmpty++;
   g.players[combo.owner].conquered = (g.players[combo.owner].conquered || 0) + 1;
@@ -322,6 +324,7 @@ function sendIntoDecline(g) {
   if (!POWER[combo.power].spiritDecline) {
     for (const id of p.declined.slice()) if (g.combos[id] && !POWER[g.combos[id].power].spiritDecline) removeCombo(g, id);
   }
+  runHook(g, combo, 'onDecline');
   const keepAll = RACE[combo.race].keepsTokensInDecline;
   const clearOnDecline = markersClearedOnDecline();
   combo.dec = true;

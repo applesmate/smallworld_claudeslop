@@ -1,13 +1,17 @@
 // Room storage on our own server (Cloudflare Pages Functions + D1, see /functions/api).
 // Exposes the same small document API as the claude.ai database: doc(path).get/set/delete/onSnapshot
 // and collection(path).onSnapshot, using polling.
+import { sessionToken } from '../../account/session.js';
+
 const DOC_POLL_MS = 1200, LIST_POLL_MS = 2000, HIDDEN_SLOWDOWN = 5;
 
+/** Signed-in players send their session; everyone else their browser id and secret. */
 export function createHttpDb({ uid, secret, base = '/api' }) {
+  const authHeaders = () => { const token = sessionToken(); return token ? { 'x-session': token } : { 'x-uid': uid, 'x-secret': secret }; };
   const call = async (method, url, body) => {
     const res = await fetch(base + url, {
       method, cache: 'no-store',
-      headers: { 'content-type': 'application/json', 'x-uid': uid, 'x-secret': secret },
+      headers: { 'content-type': 'application/json', ...authHeaders() },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     let json = {};

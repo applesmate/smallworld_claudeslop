@@ -64,10 +64,11 @@ export function GameScreen({ controller, mode, session, profiles, speed, onSpeed
           <TurnPanel game={game} map={map} isYou={mode.id === 'online' && canAct} canAct={canAct}
             selected={selected} armed={armed} setArmed={setArmed} clearSelection={clearSelection}
             act={act} undo={undo} canUndo={canUndo} regionInfo={selected != null ? describe(selected) : null}
-            endOfGame={<EndOfGame game={game} recordFor={profiles.recordFor} gameId={profiles.gameId} myRecord={mode.id === 'online' ? profiles.myRecord : null} profileLabel={profiles.profileLabel} onNewGame={onLeave} />} />
+            nameStyle={profiles.nameStyleFor(game.players[game.cur])}
+            endOfGame={<EndOfGame game={game} recordFor={profiles.recordFor} nameStyleFor={profiles.nameStyleFor} gameId={profiles.gameId} myRecord={mode.id === 'online' ? profiles.myRecord : null} profileLabel={profiles.profileLabel} onNewGame={onLeave} />} />
         </div>
         <div className="side">
-          <PlayersList game={game} viewer={viewer} revealCoins={mode.revealCoins(game)} showYou={mode.id === 'online'} recordFor={profiles.recordFor} />
+          <PlayersList game={game} viewer={viewer} revealCoins={mode.revealCoins(game)} showYou={mode.id === 'online'} recordFor={profiles.recordFor} nameStyleFor={profiles.nameStyleFor} />
           <Market game={game} canPick={canAct && game.phase === 'pick'} onPick={(i) => act('pick', i)} />
           <Chronicle log={game.log} />
         </div>

@@ -7,6 +7,7 @@ import { RaceBadge } from '../races/components/RaceBadge.jsx';
 import { PowerBadge } from '../powers/components/PowerBadge.jsx';
 import { LevelChip } from '../xp/components/LevelChip.jsx';
 import { CoinIcon } from '../coins/components/CoinIcon.jsx';
+import { PlayerName } from '../unlocks/components/PlayerName.jsx';
 
 function ComboTag({ combo }) {
   return (
@@ -16,7 +17,7 @@ function ComboTag({ combo }) {
   );
 }
 
-export function PlayersList({ game, viewer, revealCoins, showYou, recordFor }) {
+export function PlayersList({ game, viewer, revealCoins, showYou, recordFor, nameStyleFor }) {
   return (
     <div className="card">
       <h3>Rulers</h3>
@@ -27,7 +28,7 @@ export function PlayersList({ game, viewer, revealCoins, showYou, recordFor }) {
           <div className={'pl' + (i === game.cur && !game.over ? ' cur' : '')} key={p.uid}>
             <span className="dot" style={{ background: p.color }} />
             <span className="nm">
-              {p.name}<LevelChip record={recordFor(p)} />
+              <PlayerName name={p.name} style={nameStyleFor(p)} /><LevelChip record={recordFor(p)} />
               {p.bot && <span className="bottag">{BOT_LEVELS[p.bot]}</span>}
               {showYou && i === viewer && !p.bot && <span className="mut"> (you)</span>}
             </span>

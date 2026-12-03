@@ -7,9 +7,11 @@ import { comboName } from '../core/abilities.js';
 
 export const MARKET_SIZE = 6;
 
+/** Fills the decks with the base game plus any expansion packs in play. */
 export function setUpMarket(g, rnd) {
-  g.raceDeck = shuffle(RACES.map((r) => r.id), rnd);
-  g.powerDeck = shuffle(POWERS.map((p) => p.id), rnd);
+  const packs = new Set(['base', ...(g.expansions || [])]);
+  g.raceDeck = shuffle(RACES.filter((r) => packs.has(r.pack || 'base')).map((r) => r.id), rnd);
+  g.powerDeck = shuffle(POWERS.filter((p) => packs.has(p.pack || 'base')).map((p) => p.id), rnd);
   g.market = [];
   for (let i = 0; i < MARKET_SIZE; i++) g.market.push({ race: g.raceDeck.shift(), power: g.powerDeck.shift(), coins: 0 });
 }

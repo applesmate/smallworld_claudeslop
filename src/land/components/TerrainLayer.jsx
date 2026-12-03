@@ -2,6 +2,7 @@
 import { memo } from 'react';
 import { TERRAINS, SYMBOLS, isWaterTerrain } from '../terrain.js';
 import { MapPatterns } from './MapPatterns.jsx';
+import { SkinDefs } from '../../unlocks/components/SkinChip.jsx';
 import { MapIcon } from '../../components/Icon.jsx';
 
 function Plaque({ map, r, prefix }) {
@@ -22,6 +23,7 @@ export const TerrainLayer = memo(function TerrainLayer({ map, prefix, interactiv
   return (
     <>
       <MapPatterns prefix={prefix} />
+      <SkinDefs prefix={prefix} />
       <rect width={map.width} height={map.height} fill={TERRAINS.sea.color} />
       <g>
         {regions.map((r) => (

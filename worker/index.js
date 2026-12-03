@@ -1,12 +1,9 @@
-// Cloudflare Worker entry: /api/* goes to the room service, everything else is the built game in dist/.
-import { onRequest as api } from '../functions/api/[[path]].js';
+// Cloudflare Worker entry: /api/* is the room and account service, everything else is the built game in dist/.
+import { handleApi } from './api.js';
 
 export default {
   async fetch(request, env) {
-    const url = new URL(request.url);
-    if (url.pathname.startsWith('/api/')) {
-      return api({ request, env, params: { path: url.pathname.slice('/api/'.length).split('/').filter(Boolean) } });
-    }
+    if (new URL(request.url).pathname.startsWith('/api/')) return handleApi(request, env);
     return env.ASSETS.fetch(request);
   },
 };

@@ -5,6 +5,7 @@ import { mulberry32, makeNoise, shuffle } from '../core/random.js';
 import { LAND_TERRAINS, isWaterTerrain } from './terrain.js';
 import { traceBorders } from './borders.js';
 import { nameRegions } from './names.js';
+import { styleFor } from './mapStyles.js';
 
 const N = GRID_W * GRID_H;
 const neighboursOf = (k) => {
@@ -97,10 +98,10 @@ function cleanUp(grid) {
   return remap.size;
 }
 
-function dressLand(n, adj, edge, playerCount, rnd) {
+function dressLand(n, adj, edge, playerCount, rnd, style) {
   const terrain = new Array(n).fill(null);
-  const seaCount = { 2: 2, 3: 2, 4: 3, 5: 3, 6: 4 }[playerCount];
-  const lakeCount = playerCount >= 5 ? 2 : 1;
+  const seaCount = { 2: 2, 3: 2, 4: 3, 5: 3, 6: 4 }[playerCount] + style.extraSeas;
+  const lakeCount = (playerCount >= 5 ? 2 : 1) + style.extraLakes;
   let seas = 0;
   for (const r of shuffle([...Array(n).keys()].filter((r) => edge[r]), rnd)) {
     if (seas >= seaCount) break;
@@ -118,7 +119,7 @@ function dressLand(n, adj, edge, playerCount, rnd) {
   for (const r of shuffle([...Array(n).keys()].filter((r) => !terrain[r]), rnd)) {
     let best = null, bestScore = Infinity;
     for (const t of LAND_TERRAINS) {
-      const score = 10 * adj[r].filter((a) => terrain[a] === t).length + used[t] + rnd() * 0.8;
+      const score = 10 * adj[r].filter((a) => terrain[a] === t).length + used[t] + (style.bias[t] || 0) + rnd() * 0.8;
       if (score < bestScore) { bestScore = score; best = t; }
     }
     terrain[r] = best; used[best]++;
@@ -175,8 +176,9 @@ function anchors(grid, n) {
   return { center, plaque };
 }
 
-/** Builds the whole map for a seed and player count. Deterministic. */
-export function generateMap(playerCount, seed) {
+/** Builds the whole map for a player count, seed and style. Deterministic. */
+export function generateMap(playerCount, seed, styleId = 'classic') {
+  const style = styleFor(styleId);
   const rnd = mulberry32((seed * 7919 + playerCount * 31) | 0);
   const grid = partition(REGIONS_BY_PLAYERS[playerCount], rnd);
   const n = cleanUp(grid);
@@ -188,10 +190,10 @@ export function generateMap(playerCount, seed) {
     if (j < GRID_H - 1 && grid[k + GRID_W] !== r) { adjSets[r].add(grid[k + GRID_W]); adjSets[grid[k + GRID_W]].add(r); }
   }
   const adj = adjSets.map((s) => [...s]);
-  const { terrain, symbol, lostTribe } = dressLand(n, adj, edge, playerCount, rnd);
+  const { terrain, symbol, lostTribe } = dressLand(n, adj, edge, playerCount, rnd, style);
   const coastal = adj.map((list) => list.some((a) => isWaterTerrain(terrain[a])));
   const paths = traceBorders(grid, n, rnd);
   const { center, plaque } = anchors(grid, n);
   const names = nameRegions(terrain, rnd);
-  return { n, adj, edge, coastal, terrain, symbol, lostTribe, paths, center, plaque, names, width: MAP_W, height: MAP_H };
+  return { n, adj, edge, coastal, terrain, symbol, lostTribe, paths, center, plaque, names, style: style.id, width: MAP_W, height: MAP_H };
 }

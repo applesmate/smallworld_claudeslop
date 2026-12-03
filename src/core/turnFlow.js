@@ -1,5 +1,6 @@
 // Turn sequencing: who plays, which phase they start in, and when the game ends.
 import { RACE } from '../races/index.js';
+import { expansionsOf } from '../expansions/index.js';
 import { currentPlayer, regionsOf, gatherTroops, addLog } from './queries.js';
 
 export function freshTurnState() {
@@ -13,7 +14,8 @@ export function freshTurnState() {
     dieBonus: null,       // pending Berserk roll
     pendingDefenders: {}, // combos with returned tokens to place after this conquest
     diplomat: null,       // chosen peace partner
-    amazonsOut: 0,        // Amazon tokens to hand back
+    borrowed: 0,          // tokens lent for this conquest only (Amazons, Rallying)
+    counters: {},         // per-phase tallies kept by race and power hooks
   };
 }
 
@@ -32,13 +34,14 @@ export function beginTurn(g) {
 
 /** After any decline-race conquest, play continues with the active race (or a new pick). */
 export function enterMainPhase(g) {
-  Object.assign(g.turnState, { force: null, conquered: [], nonEmpty: 0, final: 0, dieBonus: null });
+  Object.assign(g.turnState, { force: null, conquered: [], nonEmpty: 0, final: 0, dieBonus: null, counters: {} });
   g.phase = currentPlayer(g).active ? 'start' : 'pick';
 }
 
 export function nextPlayer(g) {
   g.cur = (g.cur + 1) % g.playerCount;
   if (g.cur === 0) {
+    for (const pack of expansionsOf(g)) if (pack.onRoundEnd) pack.onRoundEnd(g);
     g.turn++;
     if (g.turn > g.maxTurns) return endGame(g);
     addLog(g, `— Turn ${g.turn} —`);

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { onRequest } from '../functions/api/[[path]].js';
+import { handleApi } from '../worker/api.js';
 import { memoryD1 } from './helpers/d1.js';
 
 const DB = memoryD1();
@@ -12,7 +12,7 @@ async function call(who, method, route, path, body) {
   const url = `http://x/api/${route}${path ? '?path=' + encodeURIComponent(path) : ''}`;
   const headers = who ? { 'x-uid': who.uid, 'x-secret': who.secret, 'content-type': 'application/json' } : {};
   const request = new Request(url, { method, headers, body: body ? JSON.stringify(body) : undefined });
-  const res = await onRequest({ request, env: { DB }, params: { path: [route] } });
+  const res = await handleApi(request, { DB });
   return { status: res.status, json: await res.json() };
 }
 const doc = (who, method, path, body) => call(who, method, 'doc', path, body);
@@ -36,7 +36,7 @@ test('room, seat and profile permissions', async () => {
   assert.equal((await doc(bob, 'PUT', 'profiles/alice1', { xp: 0 })).status, 403);
   const profile = await doc(null, 'GET', 'profiles/alice1');
   assert.equal(profile.json.data.xp, 120);
-  const unchanged = await onRequest({ request: new Request(`http://x/api/doc?path=profiles/alice1&since=${profile.json.ver}`), env: { DB }, params: { path: ['doc'] } });
+  const unchanged = await handleApi(new Request(`http://x/api/doc?path=profiles/alice1&since=${profile.json.ver}`), { DB });
   assert.equal((await unchanged.json()).same, true, 'polling with the current version returns "same"');
   assert.equal((await doc(alice, 'DELETE', 'rooms/ABCDE')).status, 403);
   assert.equal((await doc(bob, 'DELETE', 'rooms/ABCDE/seats/bob1')).status, 200);
