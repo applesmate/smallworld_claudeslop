@@ -58,7 +58,7 @@ The expansion packs are original to this project. Games use the host's unlocks: 
 
 Players can create an account with a name and password (on the home screen) so their XP and unlocks follow them to any device. XP already earned in that browser moves into the new account. Passwords are stored as salted PBKDF2 hashes; eight wrong passwords lock an account for 15 minutes.
 
-Some accounts are **reserved** in `worker/reserved.js`: they can't be registered, and their first sign-in creates them with extra perks (such as everything unlocked and a coloured name). Only a salted hash of each reserved password is stored. Because this repository is public, the owner of a reserved account should **change its password after the first sign-in** (Home → Change password), after which the stored hash no longer matters. To keep reserved accounts out of the repository entirely, set a Worker secret named `RESERVED_ACCOUNTS` with the same JSON shape; it replaces the built-in list.
+Some accounts are **reserved** in `worker/reserved.js`: they can't be registered, and their first sign-in creates them with extra perks (such as everything unlocked and a coloured name). The salt and password hash in that file are **placeholders**, so no password data is kept in this repository. To make a reserved account sign-in-able, set a Worker secret named `RESERVED_ACCOUNTS` containing the same JSON shape with a real 32-hex `salt` and 64-hex PBKDF2-SHA256 `hash` (100,000 iterations); it replaces the built-in list. An account that already exists in the database keeps working without it.
 
 ## Develop
 

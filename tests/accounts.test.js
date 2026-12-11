@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { handleApi } from '../worker/api.js';
 import { hashPassword, randomHex } from '../worker/crypto.js';
-import { RESERVED_ACCOUNTS } from '../worker/reserved.js';
+import { RESERVED_ACCOUNTS, isConfigured } from '../worker/reserved.js';
 import { memoryD1 } from './helpers/d1.js';
 
 const env = { DB: memoryD1() };
@@ -50,14 +50,17 @@ test('too many wrong passwords lock the account for a while', async () => {
   assert.equal((await call('POST', 'account/login', { username: 'Locky', password: 'correct-horse' })).status, 429);
 });
 
-test('the built-in reserved accounts store only a salted hash and perks', () => {
+test('the built-in reserved accounts hold placeholders, not password data', async () => {
   const dkc = RESERVED_ACCOUNTS.dkc;
   assert.equal(dkc.username, 'DKC');
-  assert.match(dkc.salt, /^[0-9a-f]{32}$/);
-  assert.match(dkc.hash, /^[0-9a-f]{64}$/);
+  assert.equal(isConfigured(dkc), false, 'salt and hash are placeholders');
+  assert.equal(dkc.password, undefined);
   assert.equal(dkc.perks.unlockAll, true);
   assert.match(dkc.perks.nameColor, /^#[0-9a-f]{6}$/i);
-  assert.equal(dkc.password, undefined);
+  // Still reserved, and no password opens it until real values are configured.
+  const fresh = { DB: memoryD1() };
+  assert.equal((await call('POST', 'account/register', { username: 'DKC', password: 'anything123' }, {}, fresh)).status, 409);
+  assert.equal((await call('POST', 'account/login', { username: 'DKC', password: 'anything123' }, {}, fresh)).status, 401);
 });
 
 test('a reserved account opens with its password, unlocks everything, and can change password', async () => {

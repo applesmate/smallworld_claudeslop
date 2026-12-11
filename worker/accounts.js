@@ -2,7 +2,7 @@
 import { json, readJson, HttpError } from './http.js';
 import { randomHex, sha256Hex, hashPassword, sameHex, PBKDF2_ITERATIONS } from './crypto.js';
 import { identify, ACCOUNT_PREFIX } from './auth.js';
-import { reservedAccounts } from './reserved.js';
+import { reservedAccounts, isConfigured } from './reserved.js';
 
 const USERNAME = /^[A-Za-z0-9_-]{3,18}$/;
 const MAX_FAILED = 8;
@@ -65,6 +65,7 @@ async function login(env, request) {
   const reserved = reservedAccounts(env)[key];
   if (!row && reserved) {
     // First sign-in to a reserved account creates it from the stored hash.
+    if (!isConfigured(reserved)) throw new HttpError(401, 'Wrong name or password');
     const attempt = await hashPassword(data.password, reserved.salt, reserved.iterations || PBKDF2_ITERATIONS);
     if (!sameHex(attempt, reserved.hash)) throw new HttpError(401, 'Wrong name or password');
     row = await createAccount(env, reserved.username, null, reserved.perks || {}, reserved);
